@@ -9,8 +9,7 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-  Eye,
-  X
+  Eye
 } from "lucide-react";
 import {
   listUsers,
@@ -21,6 +20,10 @@ import {
   UserActivity
 } from "../api/adminApi";
 import { useNoticeToast } from "../components/Toast";
+import { useAppContext } from "../context/AppContext";
+import { PERMISSIONS } from "../auth/access";
+import { UserDrawer, fullName, initials } from "../components/users/UserDrawer";
+import { ReasonDialog } from "../components/users/ReasonDialog";
 
 const ROLE_FILTERS = [
   { value: "", label: "All roles" },
@@ -43,17 +46,13 @@ const ROLE_PILL: Record<string, string> = {
   admin: "gy-pill-info"
 };
 
-const fullName = (u: AdminUser) =>
-  [u.firstName, u.lastName].filter(Boolean).join(" ") || "(no name)";
-
-const initials = (u: AdminUser) =>
-  ([u.firstName?.[0], u.lastName?.[0]].filter(Boolean).join("") || u.email?.[0] || "?").toUpperCase();
-
 const formatDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
 
 export const UsersPage: React.FC = () => {
   const navigate = useNavigate();
+  const { can } = useAppContext();
+  const canManage = can(PERMISSIONS.USERS_MANAGE);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [loading, setLoading] = useState(true);
@@ -68,8 +67,8 @@ export const UsersPage: React.FC = () => {
   const [page, setPage] = useState(1);
 
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<{ user: AdminUser; activity: UserActivity } | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [detail, setDetail] = useState<{ user: AdminUser; activity: UserActivity | null } | null>(null);
+  const [statusTarget, setStatusTarget] = useState<AdminUser | null>(null);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
@@ -96,39 +95,36 @@ export const UsersPage: React.FC = () => {
     load();
   }, [load]);
 
-  const toggleStatus = async (u: AdminUser) => {
-    const nextActive = !u.isActive;
-    const verb = nextActive ? "activate" : "suspend";
-    if (!window.confirm(`Are you sure you want to ${verb} ${fullName(u)} (${u.email})?`)) return;
+  /** Suspend or reactivate with a reason; throws so the dialog can stay open. */
+  const changeStatus = async (u: AdminUser, isActive: boolean, reason: string) => {
     setBusyId(u._id);
-    setNotice(null);
     setError(null);
     try {
-      const res = await setUserStatus(u._id, nextActive);
-      setUsers((prev) => prev.map((x) => (x._id === u._id ? { ...x, isActive: res.user.isActive } : x)));
-      setNotice(`${fullName(u)} ${nextActive ? "activated" : "suspended"}.`);
+      const res = await setUserStatus(u._id, isActive, reason);
+      const apply = (x: AdminUser) => (x._id === u._id ? { ...x, isActive: res.user.isActive } : x);
+      setUsers((prev) => prev.map(apply));
+      setDetail((d) => (d ? { ...d, user: apply(d.user) } : d));
+      setNotice(`${fullName(u)} ${isActive ? "reactivated" : "suspended"}.`);
     } catch (err) {
       if (isPendingApprovalError(err)) {
         setNotice(err.message);
         return;
       }
-      setError(err instanceof Error ? err.message : `Failed to ${verb} user.`);
+      setError(err instanceof Error ? err.message : `Couldn't ${isActive ? "reactivate" : "suspend"} this account.`);
+      throw err;
     } finally {
       setBusyId(null);
     }
   };
 
   const openDetail = async (u: AdminUser) => {
-    setDetailLoading(true);
-    setDetail({ user: u, activity: { cycleLogs: 0, documents: 0, consultations: 0 } });
+    setDetail({ user: u, activity: null });
     try {
       const res = await getUser(u._id);
-      setDetail(res);
+      setDetail((d) => (d && d.user._id === u._id ? res : d));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load user detail.");
       setDetail(null);
-    } finally {
-      setDetailLoading(false);
     }
   };
 
@@ -139,8 +135,8 @@ export const UsersPage: React.FC = () => {
           <p className="eyebrow">Operations</p>
           <h2>User Management</h2>
           <p className="subtitle-text">
-            Search, filter, view, and activate or suspend accounts. Status is enforced by the
-            backend on the account's next request.
+            Open an account to see its devices, plan and history, and to suspend, sign out,
+            or give Premium. Every change asks for a reason and lands in the Audit log.
           </p>
         </div>
         {pagination && (
@@ -213,7 +209,10 @@ export const UsersPage: React.FC = () => {
               {users.map((u) => (
                 <tr key={u._id}>
                   <td>
-                    <div className="admin-user-cell">
+                    <div className="admin-user-cell uc-open" role="button" tabIndex={0}
+                      onClick={() => openDetail(u)}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); void openDetail(u); } }}
+                    >
                       <div className="admin-avatar">
                         {u.profilePicture ? <img loading="lazy" decoding="async" src={u.profilePicture} alt="" /> : initials(u)}
                       </div>
@@ -255,11 +254,12 @@ export const UsersPage: React.FC = () => {
                       >
                         <Eye size={16} />
                       </button>
+                      {canManage && !u.deletedAt && (
                       <button
                         type="button"
                         className={`gy-btn ${u.isActive ? "gy-btn-danger" : "gy-btn-ok"}`}
                         disabled={busyId === u._id}
-                        onClick={() => toggleStatus(u)}
+                        onClick={() => setStatusTarget(u)}
                       >
                         {busyId === u._id ? (
                           <Loader2 className="spin-icon" size={14} />
@@ -268,8 +268,9 @@ export const UsersPage: React.FC = () => {
                         ) : (
                           <ShieldCheck size={14} />
                         )}
-                        {u.isActive ? "Suspend" : "Activate"}
+                        {u.isActive ? "Suspend" : "Reactivate"}
                       </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -304,69 +305,33 @@ export const UsersPage: React.FC = () => {
       )}
 
       {detail && (
-        <div className="modal-overlay" data-esc-close onClick={() => setDetail(null)}>
-          <div className="gy-card gy-modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="gy-card-head">
-              <div className="admin-user-cell">
-                <div className="admin-avatar">
-                  {detail.user.profilePicture ? <img loading="lazy" decoding="async" src={detail.user.profilePicture} alt="" /> : initials(detail.user)}
-                </div>
-                <div>
-                  <div className="admin-user-name">{fullName(detail.user)}</div>
-                  <div className="admin-user-sub">{detail.user.email}</div>
-                </div>
-              </div>
-              <button aria-label="Close" type="button" className="gy-icon-btn" onClick={() => setDetail(null)}>
-                <X size={18} />
-              </button>
-            </div>
+        <UserDrawer
+          user={detail.user}
+          activity={detail.activity}
+          canManage={canManage}
+          canGrant={can(PERMISSIONS.SUBSCRIPTIONS_READ)}
+          canRevoke={can(PERMISSIONS.SUBSCRIPTIONS_MANAGE)}
+          onClose={() => setDetail(null)}
+          onSendPush={(u) => navigate("/notifications", { state: { recipient: u } })}
+          onSetStatus={changeStatus}
+        />
+      )}
 
-            <div className="admin-detail-grid">
-              <DetailRow label="Phone" value={detail.user.phone || "—"} />
-              <DetailRow label="Role" value={detail.user.role} />
-              <DetailRow label="Status" value={detail.user.isActive ? "Active" : "Suspended"} />
-              <DetailRow label="Email verified" value={detail.user.isEmailVerified ? "Yes" : "No"} />
-              <DetailRow label="Auth provider" value={detail.user.authProvider} />
-              <DetailRow label="Plan" value={detail.user.subscriptionPlan} />
-              <DetailRow
-                label="Location"
-                value={[detail.user.state, detail.user.country].filter(Boolean).join(", ") || "—"}
-              />
-              <DetailRow label="Last login" value={formatDate(detail.user.lastLogin)} />
-              <DetailRow label="Joined" value={formatDate(detail.user.createdAt)} />
-            </div>
-
-            <p className="admin-section-title" style={{ marginTop: 18 }}>
-              Activity · counts only, no health data
-            </p>
-            {detailLoading ? (
-              <div className="gy-center"><Loader2 className="spin-icon" size={18} /></div>
-            ) : (
-              <div className="admin-activity-grid">
-                <div className="admin-activity-tile">
-                  <div className="n">{detail.activity.cycleLogs}</div>
-                  <div className="l">Cycle logs</div>
-                </div>
-                <div className="admin-activity-tile">
-                  <div className="n">{detail.activity.documents}</div>
-                  <div className="l">Documents</div>
-                </div>
-                <div className="admin-activity-tile">
-                  <div className="n">{detail.activity.consultations}</div>
-                  <div className="l">Consults</div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+      {statusTarget && (
+        <ReasonDialog
+          title={statusTarget.isActive ? `Suspend ${fullName(statusTarget)}?` : `Reactivate ${fullName(statusTarget)}?`}
+          description={
+            statusTarget.isActive
+              ? "They're signed out everywhere and can't sign in until reactivated. They get an email saying the account is suspended."
+              : "They can sign in again straight away."
+          }
+          confirmLabel={statusTarget.isActive ? "Suspend" : "Reactivate"}
+          danger={statusTarget.isActive}
+          onConfirm={(reason) => changeStatus(statusTarget, !statusTarget.isActive, reason)}
+          onClose={() => setStatusTarget(null)}
+        />
       )}
     </div>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value?: string }> = ({ label, value }) => (
-  <div className="admin-detail-row">
-    <span className="k">{label}</span>
-    <span className="v">{value || "—"}</span>
-  </div>
-);
