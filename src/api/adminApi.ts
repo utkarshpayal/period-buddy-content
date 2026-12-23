@@ -119,6 +119,7 @@ export type ListUsersParams = {
   search?: string;
   role?: string;
   status?: "active" | "suspended";
+  sort?: "newest" | "oldest" | "last_login" | "name";
   page?: number;
   limit?: number;
 };
@@ -130,6 +131,7 @@ export async function listUsers(
   if (params.search) q.set("search", params.search);
   if (params.role) q.set("role", params.role);
   if (params.status) q.set("status", params.status);
+  if (params.sort && params.sort !== "newest") q.set("sort", params.sort);
   q.set("page", String(params.page ?? 1));
   q.set("limit", String(params.limit ?? 20));
   return adminRequest(`/api/admin/users?${q.toString()}`);

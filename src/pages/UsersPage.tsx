@@ -1,6 +1,6 @@
 import { isPendingApprovalError } from "../api/approval";
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
   Loader2,
@@ -39,6 +39,15 @@ const STATUS_FILTERS: { value: "" | "active" | "suspended"; label: string }[] = 
   { value: "suspended", label: "Suspended" }
 ];
 
+const SORTS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "last_login", label: "Recently signed in" },
+  { value: "name", label: "Name A–Z" }
+] as const;
+type Sort = (typeof SORTS)[number]["value"];
+const isSort = (v: string | null): v is Sort => SORTS.some((s) => s.value === v);
+
 const ROLE_PILL: Record<string, string> = {
   user: "gy-pill-muted",
   partner: "gy-pill-plum",
@@ -60,28 +69,53 @@ export const UsersPage: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   useNoticeToast(notice, () => setNotice(null));
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [role, setRole] = useState("");
-  const [status, setStatus] = useState<"" | "active" | "suspended">("");
-  const [page, setPage] = useState(1);
+  // Filters, sort, page and the open account live in the URL, so a link
+  // (or the ⌘K palette, which opens ?user=<id>) brings back the same view.
+  const [params, setParams] = useSearchParams();
+  const role = params.get("role") ?? "";
+  const statusParam = params.get("status");
+  const status: "" | "active" | "suspended" = statusParam === "active" || statusParam === "suspended" ? statusParam : "";
+  const sort: Sort = isSort(params.get("sort")) ? (params.get("sort") as Sort) : "newest";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const debouncedSearch = params.get("q") ?? "";
+  const openUserId = params.get("user");
+  const [search, setSearch] = useState(debouncedSearch);
+
+  /** Set some params; anything that changes the result set goes back to page 1. */
+  const update = React.useCallback(
+    (next: Record<string, string | null>, keepPage = false) =>
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev);
+          for (const [k, v] of Object.entries(next)) {
+            if (v) p.set(k, v);
+            else p.delete(k);
+          }
+          if (!keepPage) p.delete("page");
+          return p;
+        },
+        { replace: true }
+      ),
+    [setParams]
+  );
+  const setPage = (fn: (p: number) => number) => update({ page: String(fn(page)) === "1" ? null : String(fn(page)) }, true);
 
   const [busyId, setBusyId] = useState<string | null>(null);
   const [detail, setDetail] = useState<{ user: AdminUser; activity: UserActivity | null } | null>(null);
   const [statusTarget, setStatusTarget] = useState<AdminUser | null>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    const t = setTimeout(() => {
+      if (search.trim() !== debouncedSearch) update({ q: search.trim() || null });
+    }, 350);
     return () => clearTimeout(t);
-  }, [search]);
-
-  useEffect(() => setPage(1), [debouncedSearch, role, status]);
+  }, [search, debouncedSearch, update]);
 
   const load = React.useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await listUsers({ search: debouncedSearch, role, status: status || undefined, page });
+      const res = await listUsers({ search: debouncedSearch, role, status: status || undefined, sort, page });
       setUsers(res.users);
       setPagination(res.pagination);
     } catch (err) {
@@ -89,7 +123,7 @@ export const UsersPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, role, status, page]);
+  }, [debouncedSearch, role, status, sort, page]);
 
   useEffect(() => {
     load();
@@ -117,16 +151,33 @@ export const UsersPage: React.FC = () => {
     }
   };
 
-  const openDetail = async (u: AdminUser) => {
+  const openDetail = (u: AdminUser) => {
     setDetail({ user: u, activity: null });
-    try {
-      const res = await getUser(u._id);
-      setDetail((d) => (d && d.user._id === u._id ? res : d));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load user detail.");
-      setDetail(null);
-    }
+    update({ user: u._id }, true);
   };
+  const closeDetail = () => {
+    setDetail(null);
+    update({ user: null }, true);
+  };
+
+  // Load whichever account the URL names (a row click, a shared link, ⌘K).
+  useEffect(() => {
+    if (!openUserId) {
+      setDetail(null);
+      return;
+    }
+    let live = true;
+    getUser(openUserId)
+      .then((res) => live && setDetail(res))
+      .catch((err) => {
+        if (!live) return;
+        setError(err instanceof Error ? err.message : "Couldn't open that account.");
+        setDetail(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [openUserId]);
 
   return (
     <div className="workspace-page">
@@ -153,7 +204,7 @@ export const UsersPage: React.FC = () => {
       )}
 
       <div className="app-filter-bar">
-        <select aria-label="Filter by role" className="app-filter-select" value={role} onChange={(e) => setRole(e.target.value)}>
+        <select aria-label="Filter by role" className="app-filter-select" value={role} onChange={(e) => update({ role: e.target.value || null })}>
           {ROLE_FILTERS.map((r) => (
             <option key={r.value || "all"} value={r.value}>
               {r.label}
@@ -164,10 +215,22 @@ export const UsersPage: React.FC = () => {
         <select aria-label="Filter by status"
           className="app-filter-select"
           value={status}
-          onChange={(e) => setStatus(e.target.value as "" | "active" | "suspended")}
+          onChange={(e) => update({ status: e.target.value || null })}
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s.value || "all"} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+
+        <select aria-label="Sort users"
+          className="app-filter-select"
+          value={sort}
+          onChange={(e) => update({ sort: e.target.value === "newest" ? null : e.target.value })}
+        >
+          {SORTS.map((s) => (
+            <option key={s.value} value={s.value}>
               {s.label}
             </option>
           ))}
@@ -311,7 +374,7 @@ export const UsersPage: React.FC = () => {
           canManage={canManage}
           canGrant={can(PERMISSIONS.SUBSCRIPTIONS_READ)}
           canRevoke={can(PERMISSIONS.SUBSCRIPTIONS_MANAGE)}
-          onClose={() => setDetail(null)}
+          onClose={closeDetail}
           onSendPush={(u) => navigate("/notifications", { state: { recipient: u } })}
           onSetStatus={changeStatus}
         />
