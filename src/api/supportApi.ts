@@ -15,7 +15,7 @@ export const isSupportApiConfigured = Boolean(apiBaseUrl);
 
 export type TicketStatus = "open" | "in_progress" | "resolved" | "closed";
 export type TicketPriority = "low" | "normal" | "high" | "urgent";
-export type TicketCategory = "account" | "period_tracking" | "payments" | "consultation" | "bug" | "other";
+export type TicketCategory = "account" | "period_tracking" | "payments" | "consultation" | "bug" | "feedback" | "other";
 /** `active` = open + in progress. */
 export type TicketStatusFilter = TicketStatus | "active" | "all";
 
@@ -28,6 +28,7 @@ export const SUPPORT_CATEGORIES: { id: TicketCategory; label: string }[] = [
   { id: "payments", label: "Payments / Subscription" },
   { id: "consultation", label: "Consultation" },
   { id: "bug", label: "Bug / App issue" },
+  { id: "feedback", label: "App feedback" },
   { id: "other", label: "Other" }
 ];
 
