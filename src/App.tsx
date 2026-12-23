@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppProvider, useAppContext } from "./context/AppContext";
 import { ToastProvider } from "./components/Toast";
 import { Sidebar } from "./components/Sidebar";
+import { CommandPalette } from "./components/CommandPalette";
 import { GynacSidebar } from "./components/GynacSidebar";
 import { GynacIncomingCall } from "./components/GynacIncomingCall";
 import { RequireAccess } from "./components/RequireAccess";
@@ -32,6 +33,7 @@ function AdminApp() {
   return (
     <div className="app-shell admin-shell">
       <Sidebar />
+      <CommandPalette />
       <main className="workspace-main-content">
         <Routes>
           {ALL_NAV_ITEMS.map((item) => (

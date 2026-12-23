@@ -1,6 +1,6 @@
 import { isPendingApprovalError } from "../api/approval";
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   Bell,
   Loader2,
@@ -9,8 +9,7 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-  Eye,
-  X
+  Eye
 } from "lucide-react";
 import {
   listUsers,
@@ -21,6 +20,10 @@ import {
   UserActivity
 } from "../api/adminApi";
 import { useNoticeToast } from "../components/Toast";
+import { useAppContext } from "../context/AppContext";
+import { PERMISSIONS } from "../auth/access";
+import { UserDrawer, fullName, initials } from "../components/users/UserDrawer";
+import { ReasonDialog } from "../components/users/ReasonDialog";
 
 const ROLE_FILTERS = [
   { value: "", label: "All roles" },
@@ -36,6 +39,15 @@ const STATUS_FILTERS: { value: "" | "active" | "suspended"; label: string }[] = 
   { value: "suspended", label: "Suspended" }
 ];
 
+const SORTS = [
+  { value: "newest", label: "Newest first" },
+  { value: "oldest", label: "Oldest first" },
+  { value: "last_login", label: "Recently signed in" },
+  { value: "name", label: "Name A–Z" }
+] as const;
+type Sort = (typeof SORTS)[number]["value"];
+const isSort = (v: string | null): v is Sort => SORTS.some((s) => s.value === v);
+
 const ROLE_PILL: Record<string, string> = {
   user: "gy-pill-muted",
   partner: "gy-pill-plum",
@@ -43,17 +55,13 @@ const ROLE_PILL: Record<string, string> = {
   admin: "gy-pill-info"
 };
 
-const fullName = (u: AdminUser) =>
-  [u.firstName, u.lastName].filter(Boolean).join(" ") || "(no name)";
-
-const initials = (u: AdminUser) =>
-  ([u.firstName?.[0], u.lastName?.[0]].filter(Boolean).join("") || u.email?.[0] || "?").toUpperCase();
-
 const formatDate = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "—";
 
 export const UsersPage: React.FC = () => {
   const navigate = useNavigate();
+  const { can } = useAppContext();
+  const canManage = can(PERMISSIONS.USERS_MANAGE);
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [loading, setLoading] = useState(true);
@@ -61,28 +69,53 @@ export const UsersPage: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   useNoticeToast(notice, () => setNotice(null));
 
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [role, setRole] = useState("");
-  const [status, setStatus] = useState<"" | "active" | "suspended">("");
-  const [page, setPage] = useState(1);
+  // Filters, sort, page and the open account live in the URL, so a link
+  // (or the ⌘K palette, which opens ?user=<id>) brings back the same view.
+  const [params, setParams] = useSearchParams();
+  const role = params.get("role") ?? "";
+  const statusParam = params.get("status");
+  const status: "" | "active" | "suspended" = statusParam === "active" || statusParam === "suspended" ? statusParam : "";
+  const sort: Sort = isSort(params.get("sort")) ? (params.get("sort") as Sort) : "newest";
+  const page = Math.max(1, Number(params.get("page")) || 1);
+  const debouncedSearch = params.get("q") ?? "";
+  const openUserId = params.get("user");
+  const [search, setSearch] = useState(debouncedSearch);
+
+  /** Set some params; anything that changes the result set goes back to page 1. */
+  const update = React.useCallback(
+    (next: Record<string, string | null>, keepPage = false) =>
+      setParams(
+        (prev) => {
+          const p = new URLSearchParams(prev);
+          for (const [k, v] of Object.entries(next)) {
+            if (v) p.set(k, v);
+            else p.delete(k);
+          }
+          if (!keepPage) p.delete("page");
+          return p;
+        },
+        { replace: true }
+      ),
+    [setParams]
+  );
+  const setPage = (fn: (p: number) => number) => update({ page: String(fn(page)) === "1" ? null : String(fn(page)) }, true);
 
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [detail, setDetail] = useState<{ user: AdminUser; activity: UserActivity } | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [detail, setDetail] = useState<{ user: AdminUser; activity: UserActivity | null } | null>(null);
+  const [statusTarget, setStatusTarget] = useState<AdminUser | null>(null);
 
   useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search.trim()), 350);
+    const t = setTimeout(() => {
+      if (search.trim() !== debouncedSearch) update({ q: search.trim() || null });
+    }, 350);
     return () => clearTimeout(t);
-  }, [search]);
-
-  useEffect(() => setPage(1), [debouncedSearch, role, status]);
+  }, [search, debouncedSearch, update]);
 
   const load = React.useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
-      const res = await listUsers({ search: debouncedSearch, role, status: status || undefined, page });
+      const res = await listUsers({ search: debouncedSearch, role, status: status || undefined, sort, page });
       setUsers(res.users);
       setPagination(res.pagination);
     } catch (err) {
@@ -90,47 +123,61 @@ export const UsersPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [debouncedSearch, role, status, page]);
+  }, [debouncedSearch, role, status, sort, page]);
 
   useEffect(() => {
     load();
   }, [load]);
 
-  const toggleStatus = async (u: AdminUser) => {
-    const nextActive = !u.isActive;
-    const verb = nextActive ? "activate" : "suspend";
-    if (!window.confirm(`Are you sure you want to ${verb} ${fullName(u)} (${u.email})?`)) return;
+  /** Suspend or reactivate with a reason; throws so the dialog can stay open. */
+  const changeStatus = async (u: AdminUser, isActive: boolean, reason: string) => {
     setBusyId(u._id);
-    setNotice(null);
     setError(null);
     try {
-      const res = await setUserStatus(u._id, nextActive);
-      setUsers((prev) => prev.map((x) => (x._id === u._id ? { ...x, isActive: res.user.isActive } : x)));
-      setNotice(`${fullName(u)} ${nextActive ? "activated" : "suspended"}.`);
+      const res = await setUserStatus(u._id, isActive, reason);
+      const apply = (x: AdminUser) => (x._id === u._id ? { ...x, isActive: res.user.isActive } : x);
+      setUsers((prev) => prev.map(apply));
+      setDetail((d) => (d ? { ...d, user: apply(d.user) } : d));
+      setNotice(`${fullName(u)} ${isActive ? "reactivated" : "suspended"}.`);
     } catch (err) {
       if (isPendingApprovalError(err)) {
         setNotice(err.message);
         return;
       }
-      setError(err instanceof Error ? err.message : `Failed to ${verb} user.`);
+      setError(err instanceof Error ? err.message : `Couldn't ${isActive ? "reactivate" : "suspend"} this account.`);
+      throw err;
     } finally {
       setBusyId(null);
     }
   };
 
-  const openDetail = async (u: AdminUser) => {
-    setDetailLoading(true);
-    setDetail({ user: u, activity: { cycleLogs: 0, documents: 0, consultations: 0 } });
-    try {
-      const res = await getUser(u._id);
-      setDetail(res);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load user detail.");
-      setDetail(null);
-    } finally {
-      setDetailLoading(false);
-    }
+  const openDetail = (u: AdminUser) => {
+    setDetail({ user: u, activity: null });
+    update({ user: u._id }, true);
   };
+  const closeDetail = () => {
+    setDetail(null);
+    update({ user: null }, true);
+  };
+
+  // Load whichever account the URL names (a row click, a shared link, ⌘K).
+  useEffect(() => {
+    if (!openUserId) {
+      setDetail(null);
+      return;
+    }
+    let live = true;
+    getUser(openUserId)
+      .then((res) => live && setDetail(res))
+      .catch((err) => {
+        if (!live) return;
+        setError(err instanceof Error ? err.message : "Couldn't open that account.");
+        setDetail(null);
+      });
+    return () => {
+      live = false;
+    };
+  }, [openUserId]);
 
   return (
     <div className="workspace-page">
@@ -139,8 +186,8 @@ export const UsersPage: React.FC = () => {
           <p className="eyebrow">Operations</p>
           <h2>User Management</h2>
           <p className="subtitle-text">
-            Search, filter, view, and activate or suspend accounts. Status is enforced by the
-            backend on the account's next request.
+            Open an account to see its devices, plan and history, and to suspend, sign out,
+            or give Premium. Every change asks for a reason and lands in the Audit log.
           </p>
         </div>
         {pagination && (
@@ -157,7 +204,7 @@ export const UsersPage: React.FC = () => {
       )}
 
       <div className="app-filter-bar">
-        <select aria-label="Filter by role" className="app-filter-select" value={role} onChange={(e) => setRole(e.target.value)}>
+        <select aria-label="Filter by role" className="app-filter-select" value={role} onChange={(e) => update({ role: e.target.value || null })}>
           {ROLE_FILTERS.map((r) => (
             <option key={r.value || "all"} value={r.value}>
               {r.label}
@@ -168,10 +215,22 @@ export const UsersPage: React.FC = () => {
         <select aria-label="Filter by status"
           className="app-filter-select"
           value={status}
-          onChange={(e) => setStatus(e.target.value as "" | "active" | "suspended")}
+          onChange={(e) => update({ status: e.target.value || null })}
         >
           {STATUS_FILTERS.map((s) => (
             <option key={s.value || "all"} value={s.value}>
+              {s.label}
+            </option>
+          ))}
+        </select>
+
+        <select aria-label="Sort users"
+          className="app-filter-select"
+          value={sort}
+          onChange={(e) => update({ sort: e.target.value === "newest" ? null : e.target.value })}
+        >
+          {SORTS.map((s) => (
+            <option key={s.value} value={s.value}>
               {s.label}
             </option>
           ))}
@@ -213,7 +272,10 @@ export const UsersPage: React.FC = () => {
               {users.map((u) => (
                 <tr key={u._id}>
                   <td>
-                    <div className="admin-user-cell">
+                    <div className="admin-user-cell uc-open" role="button" tabIndex={0}
+                      onClick={() => openDetail(u)}
+                      onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); void openDetail(u); } }}
+                    >
                       <div className="admin-avatar">
                         {u.profilePicture ? <img loading="lazy" decoding="async" src={u.profilePicture} alt="" /> : initials(u)}
                       </div>
@@ -255,11 +317,12 @@ export const UsersPage: React.FC = () => {
                       >
                         <Eye size={16} />
                       </button>
+                      {canManage && !u.deletedAt && (
                       <button
                         type="button"
                         className={`gy-btn ${u.isActive ? "gy-btn-danger" : "gy-btn-ok"}`}
                         disabled={busyId === u._id}
-                        onClick={() => toggleStatus(u)}
+                        onClick={() => setStatusTarget(u)}
                       >
                         {busyId === u._id ? (
                           <Loader2 className="spin-icon" size={14} />
@@ -268,8 +331,9 @@ export const UsersPage: React.FC = () => {
                         ) : (
                           <ShieldCheck size={14} />
                         )}
-                        {u.isActive ? "Suspend" : "Activate"}
+                        {u.isActive ? "Suspend" : "Reactivate"}
                       </button>
+                      )}
                     </div>
                   </td>
                 </tr>
@@ -304,69 +368,33 @@ export const UsersPage: React.FC = () => {
       )}
 
       {detail && (
-        <div className="modal-overlay" data-esc-close onClick={() => setDetail(null)}>
-          <div className="gy-card gy-modal-panel" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 460 }}>
-            <div className="gy-card-head">
-              <div className="admin-user-cell">
-                <div className="admin-avatar">
-                  {detail.user.profilePicture ? <img loading="lazy" decoding="async" src={detail.user.profilePicture} alt="" /> : initials(detail.user)}
-                </div>
-                <div>
-                  <div className="admin-user-name">{fullName(detail.user)}</div>
-                  <div className="admin-user-sub">{detail.user.email}</div>
-                </div>
-              </div>
-              <button aria-label="Close" type="button" className="gy-icon-btn" onClick={() => setDetail(null)}>
-                <X size={18} />
-              </button>
-            </div>
+        <UserDrawer
+          user={detail.user}
+          activity={detail.activity}
+          canManage={canManage}
+          canGrant={can(PERMISSIONS.SUBSCRIPTIONS_READ)}
+          canRevoke={can(PERMISSIONS.SUBSCRIPTIONS_MANAGE)}
+          onClose={closeDetail}
+          onSendPush={(u) => navigate("/notifications", { state: { recipient: u } })}
+          onSetStatus={changeStatus}
+        />
+      )}
 
-            <div className="admin-detail-grid">
-              <DetailRow label="Phone" value={detail.user.phone || "—"} />
-              <DetailRow label="Role" value={detail.user.role} />
-              <DetailRow label="Status" value={detail.user.isActive ? "Active" : "Suspended"} />
-              <DetailRow label="Email verified" value={detail.user.isEmailVerified ? "Yes" : "No"} />
-              <DetailRow label="Auth provider" value={detail.user.authProvider} />
-              <DetailRow label="Plan" value={detail.user.subscriptionPlan} />
-              <DetailRow
-                label="Location"
-                value={[detail.user.state, detail.user.country].filter(Boolean).join(", ") || "—"}
-              />
-              <DetailRow label="Last login" value={formatDate(detail.user.lastLogin)} />
-              <DetailRow label="Joined" value={formatDate(detail.user.createdAt)} />
-            </div>
-
-            <p className="admin-section-title" style={{ marginTop: 18 }}>
-              Activity · counts only, no health data
-            </p>
-            {detailLoading ? (
-              <div className="gy-center"><Loader2 className="spin-icon" size={18} /></div>
-            ) : (
-              <div className="admin-activity-grid">
-                <div className="admin-activity-tile">
-                  <div className="n">{detail.activity.cycleLogs}</div>
-                  <div className="l">Cycle logs</div>
-                </div>
-                <div className="admin-activity-tile">
-                  <div className="n">{detail.activity.documents}</div>
-                  <div className="l">Documents</div>
-                </div>
-                <div className="admin-activity-tile">
-                  <div className="n">{detail.activity.consultations}</div>
-                  <div className="l">Consults</div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+      {statusTarget && (
+        <ReasonDialog
+          title={statusTarget.isActive ? `Suspend ${fullName(statusTarget)}?` : `Reactivate ${fullName(statusTarget)}?`}
+          description={
+            statusTarget.isActive
+              ? "They're signed out everywhere and can't sign in until reactivated. They get an email saying the account is suspended."
+              : "They can sign in again straight away."
+          }
+          confirmLabel={statusTarget.isActive ? "Suspend" : "Reactivate"}
+          danger={statusTarget.isActive}
+          onConfirm={(reason) => changeStatus(statusTarget, !statusTarget.isActive, reason)}
+          onClose={() => setStatusTarget(null)}
+        />
       )}
     </div>
   );
 };
 
-const DetailRow: React.FC<{ label: string; value?: string }> = ({ label, value }) => (
-  <div className="admin-detail-row">
-    <span className="k">{label}</span>
-    <span className="v">{value || "—"}</span>
-  </div>
-);

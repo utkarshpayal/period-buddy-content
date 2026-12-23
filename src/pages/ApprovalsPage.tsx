@@ -40,6 +40,7 @@ const ACTION_LABEL: Record<string, string> = {
   create: "Create",
   push_send: "Push",
   user_status: "Account",
+  grant_premium: "Premium",
   pricing_change: "Pricing"
 };
 

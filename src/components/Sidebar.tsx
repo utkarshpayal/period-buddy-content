@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, Search, X } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
+import { openCommandPalette, PALETTE_SHORTCUT } from "./CommandPalette";
 import { visibleSections } from "../navigation";
 import { WORKSPACE_TITLE, roleLabel } from "../auth/access";
 
@@ -59,6 +60,19 @@ export const Sidebar: React.FC = () => {
 
       <aside className={`sidebar workspace-sidebar ${open ? "open" : ""}`}>
         {brand}
+
+        <button
+          type="button"
+          className="cp-trigger"
+          onClick={() => {
+            close();
+            openCommandPalette();
+          }}
+        >
+          <Search size={16} />
+          <span>Search</span>
+          <kbd>{PALETTE_SHORTCUT}</kbd>
+        </button>
 
         <nav className="type-nav" aria-label="Workspace navigation">
           {sections.map((section) => (
