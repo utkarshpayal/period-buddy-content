@@ -97,7 +97,7 @@ export const PrescriptionEditor: React.FC<{
           <div className="rxe-meds-head">
             <h3>
               <span className="rxe-rx" aria-hidden>
-                &#8478;
+                Rx
               </span>{" "}
               Medicines
             </h3>
