@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { 
   Film, Search, Plus, Save, Clock, Tags, PencilLine, Trash2, Loader2, AlertCircle, PlayCircle, BarChart3, X,
   Eye, Heart, MessageCircle, Bookmark
@@ -14,6 +15,9 @@ import { ReviewChip, StatusActions, StatusTabs, statusLabel, useCanPublish } fro
 import { MediaUploadField } from "../components/MediaUploadField";
 import { ContentItem, ContentStatus, Audience, CycleStage } from "../types/content";
 import { uid } from "../lib/uid";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
+import { usePaged } from "../lib/usePaged";
 
 const emptyVideo = (): ContentItem => ({
   id: uid(),
@@ -79,6 +83,7 @@ export const VideosPage: React.FC = () => {
       return matchesStatus && (!search || searchable.includes(search));
     });
   }, [videos, query, statusFilter]);
+  const { rows, pagination, setPage } = usePaged(filteredVideos, 10, [query, statusFilter].join("|"));
 
   const updateDraft = <K extends keyof ContentItem>(key: K, value: ContentItem[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -109,7 +114,7 @@ export const VideosPage: React.FC = () => {
   };
 
   const handleDelete = async (video: ContentItem) => {
-    if (window.confirm(`Are you sure you want to delete "${video.title}"?`)) {
+    if (await confirmAction({ title: `Delete “${video.title}”?`, confirmLabel: "Delete", danger: true })) {
       setDeletingId(video.id);
       await deleteItem(video.id, "video");
       setDeletingId(null);
@@ -218,7 +223,7 @@ export const VideosPage: React.FC = () => {
           <div className="entry-list">
             {isLoading ? (
               <div className="empty-state">
-                <Loader2 className="spin-icon" size={28} />
+                <NuraLoader />
                 <h4>Loading Reels...</h4>
               </div>
             ) : filteredVideos.length === 0 ? (
@@ -228,7 +233,7 @@ export const VideosPage: React.FC = () => {
                 <p>Upload a new reel using the editor panel.</p>
               </div>
             ) : (
-              filteredVideos.map((video) => (
+              rows.map((video) => (
                 <article
                   className={editingId === video.id ? "entry-card selected" : "entry-card"}
                   key={video.id}
@@ -296,6 +301,7 @@ export const VideosPage: React.FC = () => {
               ))
             )}
           </div>
+          <Pagination pagination={pagination} onPageChange={setPage} itemLabel="reels" />
         </div>
 
       </div>
@@ -310,7 +316,7 @@ export const VideosPage: React.FC = () => {
       )}
 
       {isEditorOpen && (
-        <div className="modal-overlay" onClick={closeEditor}>
+        <div className="modal-overlay" data-esc-close onClick={closeEditor}>
         <form className="editor-panel modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
           <button aria-label="Close" className="modal-close" onClick={closeEditor} type="button">
             <X size={18} />

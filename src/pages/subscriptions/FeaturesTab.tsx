@@ -1,5 +1,6 @@
 import { isPendingApprovalError } from "../../api/approval";
 import React, { useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { AlertCircle, CheckCircle2, ListChecks, Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   BILLING_CYCLES,
@@ -13,6 +14,7 @@ import {
   updateFeature
 } from "../../api/subscriptionApi";
 import { useNoticeToast } from "../../components/Toast";
+import { NuraLoader } from "../../components/NuraLoader";
 
 type FormState = {
   key: string;
@@ -194,7 +196,7 @@ export const FeaturesTab: React.FC = () => {
   };
 
   const handleDelete = async (f: SubscriptionFeature) => {
-    if (!window.confirm(`Delete "${f.name}"? Plans that include it will simply stop granting it.`))
+    if (!(await confirmAction({ title: `Delete “${f.name}”?`, message: "Plans that include it stop granting it.", confirmLabel: "Delete", danger: true })))
       return;
     setBusyId(f._id);
     setError(null);
@@ -307,7 +309,7 @@ export const FeaturesTab: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin" />
+          <NuraLoader />
           <span>Loading features…</span>
         </div>
       ) : features.length === 0 ? (

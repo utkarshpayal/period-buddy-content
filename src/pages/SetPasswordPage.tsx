@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { KeyRound, Loader2, AlertCircle, Check, Sparkles } from "lucide-react";
+import { KeyRound, Loader2, AlertCircle, Check } from "lucide-react";
 import { setPasswordFromInvite } from "../api/doctorApi";
+import { AuthFrame } from "../components/AuthFrame";
 
 // These keys mirror authApi's private storage keys so a set-password success
 // logs the invitee (clinician or staff) straight in on reload.
@@ -53,13 +54,9 @@ export const SetPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="login-page-container">
-      <div className="login-card">
-        <div className="login-brand">
-          <img loading="lazy" decoding="async" className="login-logo-img" src="/images/logo.png" alt="The Nura Care" />
-          <h2>The Nura Care</h2>
-          <p className="subtitle">Accept your invitation</p>
-        </div>
+    <AuthFrame line="Welcome to the team behind Nura.">
+      <div className="auth-form">
+        <h1>Accept your invitation</h1>
 
         {!linkValid ? (
           <div className="login-error-alert">
@@ -71,17 +68,12 @@ export const SetPasswordPage: React.FC = () => {
             <div className="success-icon-wrapper">
               <Check size={28} />
             </div>
-            <h3>Password Set</h3>
+            <h3>Password set</h3>
             <p className="success-desc">Signing you in to your workspace…</p>
           </div>
         ) : (
-          <form className="login-form-pane" onSubmit={handleSubmit}>
-            <div className="form-header">
-              <Sparkles size={18} />
-              <span>Welcome to Nura</span>
-            </div>
-
-            <p className="login-help-text" style={{ marginTop: 0 }}>
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <p className="auth-form-sub">
               Create a password for <strong>{email}</strong> to finish setting up your account.
             </p>
 
@@ -92,8 +84,8 @@ export const SetPasswordPage: React.FC = () => {
               </div>
             )}
 
-            <div className="input-group">
-              <label htmlFor="pw">New Password</label>
+            <div className="auth-field">
+              <label htmlFor="pw">New password</label>
               <input
                 id="pw"
                 type="password"
@@ -105,8 +97,8 @@ export const SetPasswordPage: React.FC = () => {
               />
             </div>
 
-            <div className="input-group">
-              <label htmlFor="pw2">Confirm Password</label>
+            <div className="auth-field">
+              <label htmlFor="pw2">Confirm password</label>
               <input
                 id="pw2"
                 type="password"
@@ -118,22 +110,22 @@ export const SetPasswordPage: React.FC = () => {
               />
             </div>
 
-            <button className="btn-login-submit" disabled={isLoading} type="submit">
+            <button className="auth-submit" disabled={isLoading} type="submit">
               {isLoading ? (
                 <>
                   <Loader2 className="spin-icon" size={18} />
-                  <span>Setting Password…</span>
+                  <span>Setting password…</span>
                 </>
               ) : (
                 <>
                   <KeyRound size={18} />
-                  <span>Set Password &amp; Sign In</span>
+                  <span>Set password and sign in</span>
                 </>
               )}
             </button>
           </form>
         )}
       </div>
-    </div>
+    </AuthFrame>
   );
 };

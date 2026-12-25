@@ -32,7 +32,6 @@ export const ClinicalFinancePage: React.FC = () => {
     <div className="workspace-page cf-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Clinical</p>
           <h2>Commission & Payouts</h2>
           <p className="subtitle-text">
             Set the platform commission on consultations, see what every gynecologist has earned, and approve

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { ArrowDown, CheckCircle2, Clock, Copy, Gift, Hourglass, Loader2, MessageCircle, Send, Sparkles, Undo2, UserPlus, Users } from "lucide-react";
 import { MyReferrals, REFERRAL_STATUS, Referral, getMyReferrals, referColleague, withdrawReferral } from "../../api/referralApi";
 import { formatMoney } from "../../api/doctorApi";
@@ -148,7 +149,7 @@ export const GynacReferrals: React.FC = () => {
   };
 
   const withdraw = async (r: Referral) => {
-    if (withdrawing || !window.confirm(`Withdraw your referral of ${r.referredName}?`)) return;
+    if (withdrawing || !(await confirmAction({ title: `Withdraw your referral of ${r.referredName}?`, confirmLabel: "Withdraw", danger: true }))) return;
     setWithdrawing(r._id);
     try {
       await withdrawReferral(r._id);
@@ -194,7 +195,6 @@ export const GynacReferrals: React.FC = () => {
   return (
     <div className="gx-page rf-portal">
       <PageHeader
-        eyebrow="Practice"
         title="Refer & Earn"
         subtitle="Invite gynecologist colleagues to Nura and earn commission-free sessions when they join."
       />

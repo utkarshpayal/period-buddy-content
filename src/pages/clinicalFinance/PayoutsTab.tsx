@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { BadgeIndianRupee, CheckCircle2, Copy, Loader2, RefreshCw, Send, XCircle } from "lucide-react";
 import type { PayoutStatus } from "../../api/doctorApi";
 import {
@@ -76,7 +77,7 @@ export const PayoutsTab: React.FC = () => {
 
   const approve = async (p: AdminPayout) => {
     const who = p.doctor?.name ?? "this doctor";
-    if (!window.confirm(`Send ${inr(p.amount)} to ${who} (${p.method?.display ?? "their payout method"}) now? This moves real money.`)) return;
+    if (!(await confirmAction({ title: `Send ${inr(p.amount)} to ${who}?`, message: `It goes to ${p.method?.display ?? "their payout method"} now. This moves real money.`, confirmLabel: "Send money" }))) return;
     setBusyId(p._id);
     try {
       const updated = await approvePayout(p._id);

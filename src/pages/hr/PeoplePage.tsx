@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import {
   Ban,
   Download,
@@ -26,6 +27,9 @@ import {
 import { useToast } from "../../components/Toast";
 import { DocStatusPill, Dialog, PdfModal, labelOf, useHrMeta } from "./shared";
 import { SendDocumentDialog } from "./SendDocumentDialog";
+import { NuraLoader } from "../../components/NuraLoader";
+import { Pagination } from "../../components/Pagination";
+import { usePaged } from "../../lib/usePaged";
 
 const STATUS_PILL: Record<MemberStatus, string> = {
   offered: "gy-pill-warn",
@@ -87,6 +91,7 @@ export const PeoplePage: React.FC = () => {
         (!q || `${fullName(m)} ${m.email} ${m.designation ?? ""} ${m.department ?? ""}`.toLowerCase().includes(q))
     );
   }, [members, search, type]);
+  const { rows, pagination, setPage } = usePaged(filtered, 15, [search, type].join("|"));
 
   const counts = useMemo(
     () => ({
@@ -102,7 +107,7 @@ export const PeoplePage: React.FC = () => {
     setMembers((prev) => (prev.some((x) => x._id === m._id) ? prev.map((x) => (x._id === m._id ? { ...x, ...m } : x)) : [m, ...prev]));
 
   const remove = async (m: HrMember) => {
-    if (!window.confirm(`Delete ${fullName(m)}? Their letters and signed copies are deleted too. This can't be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete ${fullName(m)}?`, message: "Their letters and signed copies are deleted too. This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     try {
       await hrApi.deleteMember(m._id);
       setMembers((prev) => prev.filter((x) => x._id !== m._id));
@@ -117,7 +122,6 @@ export const PeoplePage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Organisation</p>
           <h2>People &amp; Letters</h2>
           <p className="subtitle-text">
             Everyone you've hired: full-timers, interns and contractors. Send them offer letters, completion letters and
@@ -163,7 +167,7 @@ export const PeoplePage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading your team…</p>
         </div>
       ) : filtered.length === 0 ? (
@@ -185,7 +189,7 @@ export const PeoplePage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((m) => (
+              {rows.map((m) => (
                 <tr
                   key={m._id}
                   className="hr-click-row"
@@ -239,6 +243,8 @@ export const PeoplePage: React.FC = () => {
           </table>
         </div>
       )}
+
+      <Pagination pagination={pagination} onPageChange={setPage} itemLabel="people" />
 
       {editing && (
         <MemberDialog
@@ -488,7 +494,7 @@ const MemberDrawer: React.FC<{
     <div className="modal-overlay hr-drawer-overlay" onClick={onClose}>
       <aside className="hr-drawer" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="Team member">
         {loading || !member ? (
-          <div className="gy-empty"><Loader2 className="spin-icon" size={22} /><p>Loading…</p></div>
+          <div className="gy-empty"><NuraLoader /><p>Loading…</p></div>
         ) : (
           <>
             <div className="ws-dialog-head">
@@ -600,7 +606,7 @@ const MemberDrawer: React.FC<{
                               disabled={busy === d._id}
                               onClick={() =>
                                 run(d._id, async () => {
-                                  if (!window.confirm(`Revoke ${d.templateName}? The signing link stops working.`)) return;
+                                  if (!(await confirmAction({ title: `Revoke ${d.templateName}?`, message: "The signing link stops working.", confirmLabel: "Revoke", danger: true }))) return;
                                   replace((await hrApi.revokeDocument(d._id)).document);
                                   toast.success("Revoked.");
                                 })

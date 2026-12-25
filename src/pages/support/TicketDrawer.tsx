@@ -27,6 +27,7 @@ import {
   formatDateTime,
   initialsOf
 } from "./supportUi";
+import { NuraLoader } from "../../components/NuraLoader";
 
 /** JS getTimezoneOffset() minutes → "UTC+05:30". */
 const utcOffset = (minutes: number) => {
@@ -233,7 +234,7 @@ export const TicketDrawer: React.FC<{
 
         {loading && !ticket ? (
           <div className="gy-empty sp-drawer-state">
-            <Loader2 className="spin-icon" size={22} />
+            <NuraLoader />
             <span>Loading ticket…</span>
           </div>
         ) : error && !ticket ? (

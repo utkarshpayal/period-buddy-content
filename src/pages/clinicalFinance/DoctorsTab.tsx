@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Loader2, Pencil, PlusCircle, Stethoscope } from "lucide-react";
 import { DoctorWalletRow, addAdjustment, listDoctorWallets, setDoctorCommission } from "../../api/financeApi";
 import { Pagination, type PageInfo } from "../../components/Pagination";
@@ -97,7 +98,7 @@ export const DoctorsTab: React.FC = () => {
     if (!Number.isFinite(amount) || amount <= 0) return toast.error("Enter an amount greater than 0.");
     if (adjust.note.trim().length < 3) return toast.error("Add a note explaining the adjustment.");
     const debit = adjust.direction === "debit";
-    if (!window.confirm(`${debit ? "Deduct" : "Add"} ${inr(amount)} ${debit ? "from" : "to"} ${adjustFor.name}'s wallet?`)) return;
+    if (!(await confirmAction({ title: `${debit ? "Deduct" : "Add"} ${inr(amount)} ${debit ? "from" : "to"} ${adjustFor.name}'s wallet?`, confirmLabel: debit ? "Deduct" : "Add", danger: debit }))) return;
     setSaving(true);
     try {
       await addAdjustment({ doctorId: adjustFor._id, amount: debit ? -amount : amount, note: adjust.note.trim() });

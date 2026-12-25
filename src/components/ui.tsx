@@ -7,14 +7,12 @@ import { AlertCircle, RefreshCw } from "lucide-react";
  */
 
 export const PageHeader: React.FC<{
-  eyebrow?: string;
   title: React.ReactNode;
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
-}> = ({ eyebrow, title, subtitle, actions }) => (
+}> = ({ title, subtitle, actions }) => (
   <header className="gx-page-header">
     <div className="gx-page-header-text">
-      {eyebrow && <p className="gx-eyebrow">{eyebrow}</p>}
       <h1>{title}</h1>
       {subtitle && <p className="gx-subtitle">{subtitle}</p>}
     </div>

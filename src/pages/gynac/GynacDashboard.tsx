@@ -137,7 +137,6 @@ export const GynacDashboard: React.FC = () => {
   return (
     <div className="gx-page">
       <PageHeader
-        eyebrow={new Date().toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
         title={`${greeting()}, ${doctor.name.startsWith("Dr") ? doctor.name : `Dr. ${doctor.name}`}`}
         subtitle={
           <span className="gx-inline-meta">

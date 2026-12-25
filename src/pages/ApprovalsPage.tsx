@@ -23,6 +23,8 @@ import type { Pagination } from "../api/adminApi";
 import { DEPARTMENT_LABEL, Department, PERMISSIONS, roleLabel } from "../auth/access";
 import { useAppContext } from "../context/AppContext";
 import { useToast } from "../components/Toast";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination as Pager } from "../components/Pagination";
 
 type Scope = "review" | "mine";
 
@@ -40,6 +42,7 @@ const ACTION_LABEL: Record<string, string> = {
   create: "Create",
   push_send: "Push",
   user_status: "Account",
+  grant_premium: "Premium",
   pricing_change: "Pricing"
 };
 
@@ -131,7 +134,6 @@ export const ApprovalsPage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Overview</p>
           <h2>Approvals</h2>
           <p className="subtitle-text">
             {isApprover
@@ -168,7 +170,7 @@ export const ApprovalsPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading requests…</p>
         </div>
       ) : requests.length === 0 ? (
@@ -196,17 +198,7 @@ export const ApprovalsPage: React.FC = () => {
         </div>
       )}
 
-      {pagination && pagination.pages > 1 && (
-        <div className="admin-pagination">
-          <button type="button" className="gy-btn gy-btn-ghost" disabled={!pagination.hasPrevPage} onClick={() => setPage((p) => p - 1)}>
-            <ChevronLeft size={16} /> Prev
-          </button>
-          <span className="admin-page-indicator">Page {pagination.page} of {pagination.pages}</span>
-          <button type="button" className="gy-btn gy-btn-ghost" disabled={!pagination.hasNextPage} onClick={() => setPage((p) => p + 1)}>
-            Next <ChevronRight size={16} />
-          </button>
-        </div>
-      )}
+      <Pager pagination={pagination} onPageChange={setPage} disabled={loading} itemLabel="requests" />
     </div>
   );
 };

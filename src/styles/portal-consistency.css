@@ -61,7 +61,7 @@
   color: var(--ui-ink);
   font-family: inherit;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.35;
 }
@@ -81,7 +81,7 @@
   font-family: inherit;
   font-size: 1.5rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -204,7 +204,7 @@
 /* Profile completeness. */
 .pf-complete { display: grid; gap: 14px; }
 .pf-complete-head { align-items: center; display: flex; gap: 14px; justify-content: space-between; }
-.pf-complete-head h2 { font-size: 1rem; font-weight: 800; margin: 0; }
+.pf-complete-head h2 { font-size: 1rem; font-weight: 700; margin: 0; }
 .pf-complete-head p { color: var(--ui-muted); font-size: 0.8rem; margin: 2px 0 0; }
 .pf-ring {
   align-items: center;
@@ -224,7 +224,7 @@
   display: inline-flex;
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   height: 42px;
   justify-content: center;
   width: 42px;

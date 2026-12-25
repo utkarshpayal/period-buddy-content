@@ -117,72 +117,6 @@ export const DoctorCard: React.FC<{ doc: AdminDoctor; busy?: boolean; actions: D
           <p title={doc.specialty}>{doc.specialty}</p>
           <span className={`gy-pill ${status.cls}`}>{status.label}</span>
         </div>
-        <div className="gy-doc-menu" ref={menuRef}>
-          <button
-            className="gy-icon-btn"
-            type="button"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            aria-label={`More actions for ${doc.name}`}
-            onClick={() => setMenuOpen((o) => !o)}
-          >
-            <MoreHorizontal size={18} />
-          </button>
-          {menuOpen && (
-            <div className="gy-menu" role="menu">
-              {!deactivated && (
-                <>
-                  <button role="menuitem" type="button" onClick={run(actions.onChangePhoto)}>
-                    <Camera size={15} /> {doc.avatarUrl ? "Change photo" : "Add photo"}
-                  </button>
-                  {doc.avatarUrl && (
-                    <button role="menuitem" type="button" onClick={run(actions.onRemovePhoto)}>
-                      <ImageOff size={15} /> Remove photo
-                    </button>
-                  )}
-                </>
-              )}
-              {doc.email && (
-                <button role="menuitem" type="button" onClick={run(() => navigator.clipboard?.writeText(doc.email || ""))}>
-                  <Copy size={15} /> Copy email
-                </button>
-              )}
-              {status.key === "pending" && (
-                <button role="menuitem" type="button" onClick={run(actions.onResendInvite)}>
-                  <RefreshCw size={15} /> Resend invite
-                </button>
-              )}
-              {/* Active doctors get this as the primary button; an invited one
-                  still needs it (e.g. to pause before they first sign in). */}
-              {status.key === "pending" && (
-                <button role="menuitem" type="button" onClick={run(actions.onToggleBookings)}>
-                  {doc.isAvailable ? <Pause size={15} /> : <Play size={15} />}{" "}
-                  {doc.isAvailable ? "Pause bookings" : "Resume bookings"}
-                </button>
-              )}
-              {account?.twoFactor?.totpEnabledAt && !deactivated && (
-                <button role="menuitem" type="button" onClick={run(actions.onResetTwoStep)}>
-                  <KeyRound size={15} /> Reset authenticator
-                </button>
-              )}
-              <hr />
-              {deactivated ? (
-                <button role="menuitem" type="button" onClick={run(actions.onReactivate)}>
-                  <RotateCcw size={15} /> Reactivate account
-                </button>
-              ) : (
-                account && (
-                  <button role="menuitem" type="button" className="is-warn" onClick={run(actions.onDeactivate)}>
-                    <UserX size={15} /> Deactivate account
-                  </button>
-                )
-              )}
-              <button role="menuitem" type="button" className="is-danger" onClick={run(actions.onDelete)}>
-                <Trash2 size={15} /> Delete permanently
-              </button>
-            </div>
-          )}
-        </div>
       </header>
 
       <ul className="gy-doc-contact">
@@ -249,6 +183,73 @@ export const DoctorCard: React.FC<{ doc: AdminDoctor; busy?: boolean; actions: D
           {primary.icon} {primary.label}
         </button>
       </footer>
+
+      <div className="gy-doc-menu" ref={menuRef}>
+        <button
+          className="gy-icon-btn"
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          aria-label={`More actions for ${doc.name}`}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          <MoreHorizontal size={18} />
+        </button>
+        {menuOpen && (
+          <div className="gy-menu" role="menu">
+            {!deactivated && (
+              <>
+                <button role="menuitem" type="button" onClick={run(actions.onChangePhoto)}>
+                  <Camera size={15} /> {doc.avatarUrl ? "Change photo" : "Add photo"}
+                </button>
+                {doc.avatarUrl && (
+                  <button role="menuitem" type="button" onClick={run(actions.onRemovePhoto)}>
+                    <ImageOff size={15} /> Remove photo
+                  </button>
+                )}
+              </>
+            )}
+            {doc.email && (
+              <button role="menuitem" type="button" onClick={run(() => navigator.clipboard?.writeText(doc.email || ""))}>
+                <Copy size={15} /> Copy email
+              </button>
+            )}
+            {status.key === "pending" && (
+              <button role="menuitem" type="button" onClick={run(actions.onResendInvite)}>
+                <RefreshCw size={15} /> Resend invite
+              </button>
+            )}
+            {/* Active doctors get this as the primary button; an invited one
+                still needs it (e.g. to pause before they first sign in). */}
+            {status.key === "pending" && (
+              <button role="menuitem" type="button" onClick={run(actions.onToggleBookings)}>
+                {doc.isAvailable ? <Pause size={15} /> : <Play size={15} />}{" "}
+                {doc.isAvailable ? "Pause bookings" : "Resume bookings"}
+              </button>
+            )}
+            {account?.twoFactor?.totpEnabledAt && !deactivated && (
+              <button role="menuitem" type="button" onClick={run(actions.onResetTwoStep)}>
+                <KeyRound size={15} /> Reset authenticator
+              </button>
+            )}
+            <hr />
+            {deactivated ? (
+              <button role="menuitem" type="button" onClick={run(actions.onReactivate)}>
+                <RotateCcw size={15} /> Reactivate account
+              </button>
+            ) : (
+              account && (
+                <button role="menuitem" type="button" className="is-warn" onClick={run(actions.onDeactivate)}>
+                  <UserX size={15} /> Deactivate account
+                </button>
+              )
+            )}
+            <button role="menuitem" type="button" className="is-danger" onClick={run(actions.onDelete)}>
+              <Trash2 size={15} /> Delete permanently
+            </button>
+          </div>
+        )}
+      </div>
     </article>
   );
 };

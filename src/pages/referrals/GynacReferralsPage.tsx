@@ -58,7 +58,6 @@ export const GynacReferralsPage: React.FC = () => {
     <div className="workspace-page cf-page rf-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Clinical</p>
           <h2>Gynac Referrals</h2>
           <p className="subtitle-text">
             Colleagues gynacs refer are invited straight away. When one joins, their referrer gets {s?.settings.rewardSessions ?? 5}{" "}

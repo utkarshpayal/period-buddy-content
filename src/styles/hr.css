@@ -52,7 +52,7 @@
   color: var(--ink-2);
   font-family: var(--font-display);
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   margin: 6px 0 0;
   text-transform: uppercase;
@@ -112,7 +112,7 @@
 .hr-fields-table { border: 1px solid var(--line); border-radius: var(--radius-md); display: grid; overflow: hidden; }
 .hr-fields-head,
 .hr-fields-row { align-items: center; display: grid; gap: 12px; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); padding: 9px 14px; }
-.hr-fields-head { background: var(--surface-2); color: var(--ink-4); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; }
+.hr-fields-head { background: var(--surface-2); color: var(--ink-4); font-size: 0.74rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
 .hr-fields-row { border-top: 1px solid var(--line-2); }
 .hr-fields-row.is-ask { background: var(--amber-tint); }
 .hr-field-key { color: var(--ink-2); display: grid; font-size: 0.86rem; font-weight: 700; }
@@ -140,7 +140,7 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-xs, 0 1px 2px rgba(30, 24, 35, 0.05));
+  box-shadow: var(--shadow-xs, 0 1px 2px rgba(43, 10, 28, 0.05));
   display: grid;
   gap: 6px;
   padding: 16px 18px;
@@ -237,10 +237,10 @@
 
 .hr-pages { display: grid; gap: 20px; justify-items: center; width: 100%; }
 .hr-approx { justify-self: stretch; margin: 0; }
-.hr-page { box-shadow: 0 6px 24px rgba(30, 24, 35, 0.14); line-height: 0; position: relative; background: #fff; }
+.hr-page { box-shadow: 0 6px 24px rgba(43, 10, 28, 0.14); line-height: 0; position: relative; background: #fff; }
 .hr-page canvas { display: block; }
 .hr-page-overlay { inset: 0; position: absolute; line-height: normal; }
-.hr-page-num { background: rgba(30, 24, 35, 0.7); border-radius: 999px; bottom: 8px; color: #fff; font-size: 0.7rem; line-height: 1; padding: 4px 8px; position: absolute; right: 8px; }
+.hr-page-num { background: rgba(43, 10, 28, 0.7); border-radius: 999px; bottom: 8px; color: #fff; font-size: 0.7rem; line-height: 1; padding: 4px 8px; position: absolute; right: 8px; }
 .hr-overlay-hit { inset: 0; position: absolute; touch-action: none; }
 .is-adding .hr-overlay-hit { cursor: copy; }
 .is-drawing .hr-overlay-hit { cursor: crosshair; }
@@ -298,14 +298,14 @@
   min-height: 100vh;
   padding: 18px 14px 40px;
 }
-.sign-brand { align-items: center; color: var(--brand-darker); display: flex; font-family: var(--font-display); font-weight: 800; gap: 10px; justify-self: center; }
+.sign-brand { align-items: center; color: var(--brand-darker); display: flex; font-family: var(--font-display); font-weight: 700; gap: 10px; justify-self: center; }
 .sign-brand img { height: 34px; width: 34px; object-fit: contain; }
 .sign-card {
   align-content: start;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
-  box-shadow: 0 10px 30px rgba(30, 24, 35, 0.08);
+  box-shadow: 0 10px 30px rgba(43, 10, 28, 0.08);
   display: grid;
   gap: 10px;
   max-width: 820px;
@@ -316,7 +316,7 @@
 .sign-card h2 { align-items: center; display: flex; font-size: 1.1rem; gap: 8px; margin: 0; }
 .sign-card p { color: var(--ink-3); margin: 0; }
 .sign-center { justify-items: center; padding: 36px 22px; text-align: center; }
-.sign-eyebrow { color: var(--brand) !important; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; }
+.sign-eyebrow { color: var(--brand) !important; font-size: 0.76rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
 .sign-lead { font-size: 0.95rem; }
 .sign-status-icon { align-items: center; background: var(--teal-tint); border-radius: 50%; color: var(--teal); display: flex; height: 58px; justify-content: center; width: 58px; }
 .sign-status-icon.is-bad { background: var(--danger-tint); color: var(--danger); }
@@ -330,7 +330,7 @@
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-weight: 800;
+  font-weight: 700;
   gap: 8px;
   justify-content: center;
   justify-self: stretch;
@@ -342,7 +342,7 @@
 .sign-center .sign-btn { justify-self: center; }
 
 .sign-pages { display: grid; gap: 14px; justify-items: center; max-width: 820px; width: 100%; }
-.sign-page-sheet { background: #fff; box-shadow: 0 6px 22px rgba(30, 24, 35, 0.12); line-height: 0; position: relative; }
+.sign-page-sheet { background: #fff; box-shadow: 0 6px 22px rgba(43, 10, 28, 0.12); line-height: 0; position: relative; }
 .sign-page-sheet canvas { display: block; }
 .sign-box {
   align-items: center;
@@ -353,7 +353,7 @@
   color: var(--brand-dark);
   display: flex;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   justify-content: center;
   line-height: 1;
   position: absolute;
@@ -382,7 +382,7 @@
   justify-content: center;
   min-height: 38px;
 }
-.sign-tabs button.is-active { background: var(--surface); box-shadow: 0 1px 3px rgba(30, 24, 35, 0.12); color: var(--brand-dark); }
+.sign-tabs button.is-active { background: var(--surface); box-shadow: 0 1px 3px rgba(43, 10, 28, 0.12); color: var(--brand-dark); }
 .sign-canvas {
   background:
     linear-gradient(transparent calc(100% - 42px), var(--line-strong) calc(100% - 42px), var(--line-strong) calc(100% - 41px), transparent calc(100% - 41px)),

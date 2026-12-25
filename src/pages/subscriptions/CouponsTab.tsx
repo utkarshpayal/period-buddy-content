@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { AlertCircle, CheckCircle2, Loader2, Pencil, Plus, Search, Tag, Trash2, X } from "lucide-react";
 import {
   Coupon,
@@ -11,6 +12,7 @@ import {
 } from "../../api/subscriptionApi";
 import { useNoticeToast } from "../../components/Toast";
 import { Pagination, type PageInfo } from "../../components/Pagination";
+import { NuraLoader } from "../../components/NuraLoader";
 
 type FormState = {
   code: string;
@@ -197,7 +199,7 @@ export const CouponsTab: React.FC = () => {
   };
 
   const handleDelete = async (c: Coupon) => {
-    if (!window.confirm(`Delete coupon "${c.code}"? It will stop working immediately.`)) return;
+    if (!(await confirmAction({ title: `Delete coupon ${c.code}?`, message: "It stops working immediately.", confirmLabel: "Delete", danger: true }))) return;
     setBusyId(c._id);
     setError(null);
     try {
@@ -328,7 +330,7 @@ export const CouponsTab: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin" />
+          <NuraLoader />
           <span>Loading coupons…</span>
         </div>
       ) : coupons.length === 0 ? (

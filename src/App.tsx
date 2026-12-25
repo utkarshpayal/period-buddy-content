@@ -2,7 +2,9 @@ import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AppProvider, useAppContext } from "./context/AppContext";
 import { ToastProvider } from "./components/Toast";
+import { ConfirmHost } from "./components/ConfirmDialog";
 import { Sidebar } from "./components/Sidebar";
+import { CommandPalette } from "./components/CommandPalette";
 import { GynacSidebar } from "./components/GynacSidebar";
 import { GynacIncomingCall } from "./components/GynacIncomingCall";
 import { RequireAccess } from "./components/RequireAccess";
@@ -17,12 +19,14 @@ import { GynacReels } from "./pages/gynac/GynacReels";
 import { GynacAvailability } from "./pages/gynac/GynacAvailability";
 import { GynacProfile } from "./pages/gynac/GynacProfile";
 import { GynacReferrals } from "./pages/gynac/GynacReferrals";
+import { GynacCommunity } from "./pages/gynac/GynacCommunity";
+import { NuraLoader } from "./components/NuraLoader";
 import { isAdminApiConfigured } from "./api/adminApi";
 
 // The signing page pulls in pdf.js, so it loads only when someone opens a link.
 const SignPage = lazy(() => import("./pages/SignPage").then((m) => ({ default: m.SignPage })));
 const signRoute = (
-  <Suspense fallback={null}>
+  <Suspense fallback={<div className="page-loader"><NuraLoader size={72} /></div>}>
     <SignPage />
   </Suspense>
 );
@@ -31,6 +35,7 @@ function AdminApp() {
   return (
     <div className="app-shell admin-shell">
       <Sidebar />
+      <CommandPalette />
       <main className="workspace-main-content">
         <Routes>
           {ALL_NAV_ITEMS.map((item) => (
@@ -60,6 +65,7 @@ function GynacApp() {
           <Route path="/bookings" element={<GynacBookings />} />
           <Route path="/payments" element={<GynacPayments />} />
           <Route path="/reels" element={<GynacReels />} />
+          <Route path="/community" element={<GynacCommunity />} />
           <Route path="/availability" element={<GynacAvailability />} />
           <Route path="/referrals" element={<GynacReferrals />} />
           <Route path="/profile" element={<GynacProfile />} />
@@ -111,6 +117,7 @@ export default function App() {
         <BrowserRouter>
           <AppContent />
         </BrowserRouter>
+        <ConfirmHost />
       </AppProvider>
     </ToastProvider>
   );

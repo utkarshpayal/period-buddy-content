@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { LogOut, Menu, X } from "lucide-react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { LogOut, Menu, Search, X } from "lucide-react";
 import { useAppContext } from "../context/AppContext";
+import { openCommandPalette, PALETTE_SHORTCUT } from "./CommandPalette";
 import { visibleSections } from "../navigation";
 import { WORKSPACE_TITLE, roleLabel } from "../auth/access";
 
@@ -18,6 +19,13 @@ export const Sidebar: React.FC = () => {
   const { authSession, access, can, logout, approvalSummary, supportAwaiting } = useAppContext();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { pathname } = useLocation();
+  const nav = useRef<HTMLElement>(null);
+
+  // A long menu opens at the current page, not at the top.
+  useEffect(() => {
+    nav.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  }, [pathname, open]);
 
   const sections = useMemo(() => visibleSections(can), [can]);
   const title = WORKSPACE_TITLE[access?.department ?? "organisation"];
@@ -34,7 +42,6 @@ export const Sidebar: React.FC = () => {
     <Link to="/" className="brand-lockup" aria-label={`${title} home`} onClick={close}>
       <img className="sidebar-logo" src="/images/logo.png" alt="" />
       <div>
-        <p className="eyebrow">The Nura Care</p>
         <h1>{title}</h1>
       </div>
     </Link>
@@ -60,7 +67,20 @@ export const Sidebar: React.FC = () => {
       <aside className={`sidebar workspace-sidebar ${open ? "open" : ""}`}>
         {brand}
 
-        <nav className="type-nav" aria-label="Workspace navigation">
+        <button
+          type="button"
+          className="cp-trigger"
+          onClick={() => {
+            close();
+            openCommandPalette();
+          }}
+        >
+          <Search size={16} />
+          <span>Search</span>
+          <kbd>{PALETTE_SHORTCUT}</kbd>
+        </button>
+
+        <nav ref={nav} className="type-nav" aria-label="Workspace navigation">
           {sections.map((section) => (
             <div className="nav-group" key={section.id}>
               <p className="nav-section-label">{section.label}</p>
@@ -109,9 +129,8 @@ export const Sidebar: React.FC = () => {
                 </span>
               </div>
             </div>
-            <button onClick={() => { close(); logout(); }} className="logout-btn" type="button">
-              <LogOut size={16} />
-              Log out
+            <button onClick={() => { close(); logout(); }} className="logout-btn" type="button" aria-label="Log out" title="Log out">
+              <LogOut size={17} />
             </button>
           </div>
         )}

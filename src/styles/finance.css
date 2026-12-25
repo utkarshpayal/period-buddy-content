@@ -103,7 +103,7 @@
   border-radius: var(--radius-pill);
   color: #fff;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   padding: 3px 6px;
 }
@@ -200,7 +200,7 @@
   font-family: var(--font-display);
   font-size: 1.45rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.25;
   margin-top: 4px;
@@ -279,7 +279,7 @@
 
 .cf-overlay {
   align-items: center;
-  background: rgba(30, 24, 35, 0.5);
+  background: rgba(43, 10, 28, 0.5);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -308,7 +308,7 @@
   justify-content: space-between;
   padding: 18px 20px 14px;
 }
-.cf-modal-head h3 { color: var(--ink); font-family: var(--font-display); font-size: 1.05rem; font-weight: 800; margin: 0; }
+.cf-modal-head h3 { color: var(--ink); font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin: 0; }
 .cf-modal-head p { color: var(--ink-4); font-size: 0.84rem; margin: 3px 0 0; }
 .cf-modal-body { display: grid; gap: 14px; padding: 18px 20px; }
 .cf-modal-foot {
@@ -368,7 +368,7 @@
   box-shadow: var(--shadow-xs);
 }
 .cf-section-head { border-bottom: 1px solid var(--line); padding: 16px 20px; }
-.cf-section-head h3 { align-items: center; display: flex; font-family: var(--font-display); font-size: 1rem; font-weight: 800; gap: 8px; margin: 0; }
+.cf-section-head h3 { align-items: center; display: flex; font-family: var(--font-display); font-size: 1rem; font-weight: 700; gap: 8px; margin: 0; }
 .cf-section-head h3 svg { color: var(--brand); }
 .cf-section-head p { color: var(--ink-4); font-size: 0.85rem; margin: 4px 0 0; }
 .cf-section-body { padding: 4px 20px; }
@@ -443,7 +443,7 @@
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 2fr);
 }
 .gw-balance {
-  background: linear-gradient(135deg, var(--brand) 0%, var(--brand-darker) 100%);
+  background: var(--brand);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
   color: #fff;
@@ -457,7 +457,7 @@
   font-family: var(--font-display);
   font-size: 2.2rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
@@ -489,7 +489,7 @@
   justify-content: space-between;
   padding: 14px 18px;
 }
-.gw-card-head h2 { color: var(--ink); font-family: var(--font-display); font-size: 1rem; font-weight: 800; margin: 0; }
+.gw-card-head h2 { color: var(--ink); font-family: var(--font-display); font-size: 1rem; font-weight: 700; margin: 0; }
 .gw-card-head p { color: var(--ink-4); font-size: 0.82rem; margin: 2px 0 0; }
 .gw-card-body { padding: 14px 18px; }
 .gw-card .cf-table { min-width: 520px; }

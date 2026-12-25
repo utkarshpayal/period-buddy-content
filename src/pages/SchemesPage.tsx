@@ -1,5 +1,6 @@
 import { isPendingApprovalError } from "../api/approval";
 import React, { useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { Landmark, AlertCircle, CheckCircle2, Loader2, Search, Plus, Pencil, Trash2, X, Check } from "lucide-react";
 import {
   GovernmentBenefit,
@@ -22,6 +23,8 @@ import {
 } from "../api/schemesApi";
 import { useAppContext } from "../context/AppContext";
 import { useNoticeToast } from "../components/Toast";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
 
 const PAGE_SIZE = 20;
 
@@ -228,7 +231,7 @@ export const SchemesPage: React.FC = () => {
   };
 
   const handleDelete = async (s: GovernmentBenefit) => {
-    if (!window.confirm(`Delete "${s.name}"? This can't be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete “${s.name}”?`, message: "This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     setDeletingId(s._id);
     setError(null);
     try {
@@ -256,7 +259,6 @@ export const SchemesPage: React.FC = () => {
     <div className="workspace-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Government Schemes</p>
           <h2>Schemes &amp; Benefits</h2>
           <p className="subtitle-text">
             Add, edit, and manage the government schemes shown in the app.
@@ -523,7 +525,7 @@ export const SchemesPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin" />
+          <NuraLoader />
           <span>Loading schemes…</span>
         </div>
       ) : schemes.length === 0 ? (
@@ -585,29 +587,7 @@ export const SchemesPage: React.FC = () => {
         </div>
       )}
 
-      {!loading && pages > 1 && (
-        <div className="scheme-pagination">
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={page <= 1}
-            onClick={() => load(page - 1)}
-          >
-            Previous
-          </button>
-          <span className="scheme-page-indicator">
-            Page {page} of {pages}
-          </span>
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={page >= pages}
-            onClick={() => load(page + 1)}
-          >
-            Next
-          </button>
-        </div>
-      )}
+      {!loading && <Pagination pagination={{ page, pages, total, limit: PAGE_SIZE }} onPageChange={load} itemLabel="schemes" />}
     </div>
   );
 };

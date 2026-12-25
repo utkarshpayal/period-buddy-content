@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { AlertCircle, Inbox, LifeBuoy, Loader2, RefreshCw, RotateCcw, Search } from "lucide-react";
+import { AlertCircle, Inbox, LifeBuoy, RefreshCw, RotateCcw, Search } from "lucide-react";
 import {
   Pagination as PageMeta,
   StatusCounts,
@@ -25,6 +25,7 @@ import { Pagination } from "../components/Pagination";
 import { Tabs, timeAgo } from "../components/ui";
 import { AwaitingBadge, PRIORITY_META, PriorityPill, StatusPill, formatDateTime, initialsOf } from "./support/supportUi";
 import { TicketDrawer } from "./support/TicketDrawer";
+import { NuraLoader } from "../components/NuraLoader";
 
 const PAGE_SIZE = 20;
 
@@ -194,7 +195,6 @@ export const SupportTicketsPage: React.FC = () => {
     <div className="workspace-page sp-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">App & Growth</p>
           <h2>Support</h2>
           <p className="subtitle-text">Help & support tickets people raise from the app. Reply, assign and resolve them here.</p>
         </div>
@@ -278,7 +278,7 @@ export const SupportTicketsPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin-icon" />
+          <NuraLoader />
           <span>Loading tickets…</span>
         </div>
       ) : tickets.length === 0 ? (

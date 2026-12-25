@@ -47,7 +47,7 @@ export const Dashboard: React.FC = () => {
     <div className="workspace-page">
       <Header 
         title="Content Overview" 
-        subtitle="Manage blogs, Q&As, Reels, and wellness resources for the Period Buddy app." 
+        subtitle="Blogs, Q&As, reels and wellness guides for the Nura app."
       />
       
       <ApiBanner />
@@ -60,7 +60,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <span className="stat-label">Total Resources</span>
           <strong className="stat-value">{counts.total}</strong>
-          <span className="stat-desc">Active in content studio</span>
+          <span className="stat-desc">Everything in the library</span>
         </article>
 
         <article className="metric-card main-stats published-card">
@@ -69,7 +69,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <span className="stat-label">Published</span>
           <strong className="stat-value">{counts.published}</strong>
-          <span className="stat-desc">Live on user applications</span>
+          <span className="stat-desc">Live in the app</span>
         </article>
 
         <article className="metric-card main-stats review-card">

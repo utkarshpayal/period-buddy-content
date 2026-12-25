@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { 
   FileText, Search, Plus, Save, Clock, Tags, PencilLine, Trash2, Loader2, BookOpen, AlertCircle, X, Eye
 } from "lucide-react";
@@ -21,6 +22,9 @@ import { ContentItem, ContentStatus, Audience } from "../types/content";
 import { uid } from "../lib/uid";
 import { useUnsavedChanges, useUploadGuard } from "../lib/useEditorGuards";
 import { richTextToPlain } from "../lib/richText";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
+import { usePaged } from "../lib/usePaged";
 
 const emptyBlog = (): ContentItem => ({
   id: uid(),
@@ -78,6 +82,7 @@ export const BlogsPage: React.FC = () => {
       return matchesStatus && (!search || searchable.includes(search));
     });
   }, [blogs, query, statusFilter]);
+  const { rows, pagination, setPage } = usePaged(filteredBlogs, 10, [query, statusFilter].join("|"));
 
   const updateDraft = <K extends keyof ContentItem>(key: K, value: ContentItem[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -100,15 +105,15 @@ export const BlogsPage: React.FC = () => {
   const { uploading, report } = useUploadGuard();
   const confirmDiscard = useUnsavedChanges(draft, isEditorOpen);
 
-  const closeEditor = () => {
-    if (!confirmDiscard()) return;
+  const closeEditor = async () => {
+    if (!(await confirmDiscard())) return;
     setIsEditorOpen(false);
     setEditingId(null);
     setFormError(null);
   };
 
   const handleDelete = async (blog: ContentItem) => {
-    if (window.confirm(`Are you sure you want to delete "${blog.title}"?`)) {
+    if (await confirmAction({ title: `Delete “${blog.title}”?`, confirmLabel: "Delete", danger: true })) {
       setDeletingId(blog.id);
       await deleteItem(blog.id, "blog");
       setDeletingId(null);
@@ -205,7 +210,7 @@ export const BlogsPage: React.FC = () => {
           <div className="entry-list">
             {isLoading ? (
               <div className="empty-state">
-                <Loader2 className="spin-icon" size={28} />
+                <NuraLoader />
                 <h4>Loading Blogs...</h4>
               </div>
             ) : filteredBlogs.length === 0 ? (
@@ -215,7 +220,7 @@ export const BlogsPage: React.FC = () => {
                 <p>Add a new blog post using the editor panel.</p>
               </div>
             ) : (
-              filteredBlogs.map((blog) => (
+              rows.map((blog) => (
                 <article
                   className={editingId === blog.id ? "entry-card selected" : "entry-card"}
                   key={blog.id}
@@ -280,12 +285,13 @@ export const BlogsPage: React.FC = () => {
               ))
             )}
           </div>
+          <Pagination pagination={pagination} onPageChange={setPage} itemLabel="blogs" />
         </div>
 
       </div>
 
       {isEditorOpen && (
-        <div className="modal-overlay" onClick={closeEditor}>
+        <div className="modal-overlay" data-esc-close data-own-guard onClick={closeEditor}>
         <form className="editor-panel modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
           <button aria-label="Close" className="modal-close" onClick={closeEditor} type="button">
             <X size={18} />

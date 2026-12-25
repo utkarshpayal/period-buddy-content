@@ -1,0 +1,133 @@
+/* =========================================================================
+   Dialogs. Every dialog has the same three parts whichever kit it came from
+   (.modal-panel editors, .gy-modal-panel forms, .ws-/.cf-/.uc-/.pn- dialogs):
+   a title bar and a button bar that never scroll away, and the body between.
+   On phones they become a sheet from the bottom edge.
+   ========================================================================= */
+
+body:has(.modal-overlay, .cf-overlay, .rf-drawer-overlay) { overflow: hidden; }
+.modal-overlay, .cf-overlay { align-items: center; backdrop-filter: none; background: rgba(43, 10, 28, 0.5); overscroll-behavior: contain; padding: 24px; }
+
+.editor-panel.modal-panel,
+.gy-form-card.gy-modal-panel,
+.gy-delete-panel.gy-modal-panel,
+.ws-invite-dialog,
+.cf-modal,
+.uc-dialog,
+.pn-modal,
+.confirm-dialog { background: var(--surface); border: 0; border-radius: 20px; box-shadow: 0 24px 64px rgba(43, 10, 28, 0.28); margin: auto; max-height: calc(100dvh - 48px); min-width: 0; overflow-x: hidden; overflow-y: auto; width: 100%; }
+
+.editor-panel.modal-panel { max-width: 920px; }
+.gy-form-card.gy-modal-panel { max-width: 720px; }
+.ws-invite-dialog { max-width: 560px; }
+.hr-dialog.ws-invite-dialog { max-width: 640px; }
+.hr-dialog.ws-invite-dialog.is-wide { max-width: 760px; }
+.gy-delete-panel.gy-modal-panel { max-width: 500px; }
+.file-delete-panel.gy-form-card.gy-modal-panel,
+.editor-panel.modal-panel.send-back-dialog,
+.uc-dialog { max-width: 460px; }
+
+/* Title bar */
+.editor-panel.modal-panel { gap: 16px; padding: 0 24px; }
+.editor-panel.modal-panel > * { flex-shrink: 0; }
+.gy-form-card.gy-modal-panel, .gy-delete-panel.gy-modal-panel { padding: 0 24px; }
+.uc-dialog, .pn-modal { gap: 14px; padding: 0 24px; }
+.editor-panel.modal-panel > .panel-heading,
+.gy-modal-panel > .gy-card-head,
+.uc-dialog > .uc-dialog-head,
+.pn-modal > .pn-modal-head { align-items: center; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; gap: 12px; justify-content: space-between; margin: 0 -24px; min-height: 60px; padding: 10px 16px 10px 24px; position: sticky; top: 0; z-index: 12; }
+.gy-modal-panel > .gy-card-head { margin-bottom: 18px; }
+.ws-invite-dialog > .ws-dialog-head, .cf-modal > .cf-modal-head { align-items: center; border-bottom: 1px solid var(--line); min-height: 60px; padding: 12px 16px 12px 24px; }
+.editor-panel.modal-panel > .panel-heading h3,
+.gy-modal-panel > .gy-card-head h3,
+.uc-dialog-head h3, .pn-modal-head h3, .ws-dialog-head h3, .cf-modal-head h3,
+.confirm-dialog h3, .send-back-dialog h3 { color: var(--ink); font-family: inherit; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.3; margin: 0; overflow-wrap: anywhere; }
+.ws-dialog-head p, .cf-modal-head p { font-size: 0.84rem; line-height: 1.4; margin: 2px 0 0; }
+
+/* The editors' close button comes before their title bar, so it floats over it. */
+.editor-panel.modal-panel > .modal-close { align-self: flex-end; margin: 0 -8px -52px 0; position: sticky; right: auto; top: 12px; z-index: 13; }
+.modal-overlay .modal-close,
+.modal-overlay [aria-label="Close"].gy-icon-btn,
+.cf-overlay [aria-label="Close"].cf-icon-btn { background: var(--line-2); border: 0; border-radius: 50%; color: var(--ink-2); flex: 0 0 auto; height: 36px; min-height: 0; padding: 0; width: 36px; }
+.modal-overlay .modal-close:hover,
+.modal-overlay [aria-label="Close"].gy-icon-btn:hover,
+.cf-overlay [aria-label="Close"].cf-icon-btn:hover { background: var(--brand-tint-2); color: var(--brand-dark); }
+
+/* Button bar */
+.editor-panel.modal-panel > .modal-footer,
+.gy-modal-panel .gy-form-actions,
+.uc-dialog > .uc-dialog-actions,
+.pn-modal > .pn-modal-actions { background: var(--surface); border-radius: 0; border-top: 1px solid var(--line); bottom: 0; display: flex; gap: 10px; justify-content: flex-end; margin: 4px -24px 0; padding: 12px 24px; position: sticky; z-index: 12; }
+.ws-invite-dialog > .ws-dialog-actions, .cf-modal > .cf-modal-foot { background: var(--surface); border-top: 1px solid var(--line); gap: 10px; padding: 12px 24px; }
+.ws-dialog-body, .cf-modal-body { padding: 18px 24px; }
+.cf-modal { display: flex; flex-direction: column; }
+.cf-modal > .cf-modal-body { min-height: 0; overflow-y: auto; }
+:is(.cf-modal-head, .cf-modal-foot, .ws-dialog-head, .ws-invite-dialog > .ws-dialog-actions) { flex: 0 0 auto; }
+.ws-invite-dialog > .ws-dialog-body { min-height: 0; }
+.modal-overlay .modal-footer button, .modal-overlay .gy-form-actions .gy-btn, .uc-dialog-actions .gy-btn, .pn-modal-actions .gy-btn,
+.modal-overlay .ws-dialog-actions .gy-btn, .cf-modal-foot .cf-btn, .confirm-actions .gy-btn { border-radius: 999px; font-size: 0.88rem; font-weight: 600; justify-content: center; min-height: 40px; padding: 0 18px; }
+/* The button that does the damage is solid red; elsewhere red stays a tint. */
+.modal-overlay :is(.gy-form-actions, .uc-dialog-actions, .confirm-actions) .gy-btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+.modal-overlay :is(.gy-form-actions, .uc-dialog-actions, .confirm-actions) .gy-btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+
+/* Fields: one height, one label style, whichever kit drew them. */
+.modal-overlay :is(.form-grid label, .gy-field > span, .ws-field > span, .media-upload-label-row), .cf-modal .cf-field > label { color: var(--ink-2); font-size: 0.82rem; font-weight: 600; }
+.modal-overlay :is(.form-grid, .gy-field, .ws-field) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]), select),
+.cf-modal .cf-field :is(input:not([type="checkbox"]):not([type="radio"]), select) { border: 1px solid var(--line-strong); border-radius: 12px; font-size: 0.88rem; font-weight: 500; height: 42px; min-height: 42px; }
+.modal-overlay :is(.form-grid, .gy-field, .ws-field, .send-back-dialog) textarea, .cf-modal .cf-field textarea { border: 1px solid var(--line-strong); border-radius: 12px; font-size: 0.88rem; line-height: 1.5; }
+.gy-modal-panel .gy-form-grid { gap: 14px 16px; }
+.gy-modal-panel .gy-form-grid > .gy-form-actions { margin-top: 6px; }
+
+/* Upload boxes: one line instead of a tall empty box. */
+.modal-overlay :is(.media-upload-dropzone, .media-upload-editor) { border-radius: 12px; }
+.modal-overlay .media-upload-dropzone { align-items: center; display: flex; flex-wrap: wrap; justify-content: space-between; }
+.modal-overlay .media-upload-dropzone > :is(img, video, audio, .media-upload-preview) { flex-basis: 100%; }
+.modal-overlay .media-upload-dropzone label { align-items: center; display: inline-flex; gap: 7px; }
+.modal-overlay .media-upload-toggle { color: var(--brand); }
+
+/* The editor's own toolbar sticks under the title bar. */
+.editor-panel.modal-panel .rte-full .rte-toolbar { top: 60px; }
+
+.send-back-dialog { padding-top: 20px !important; }
+.file-delete-panel .file-delete-body, .gy-delete-panel .gy-delete-list { font-size: 0.88rem; line-height: 1.5; }
+.file-delete-panel .file-delete-body { padding-bottom: 14px; }
+
+/* Side panels: the same soft edge and close button. */
+.uc-drawer, .hr-drawer, .rf-drawer { border-radius: 20px 0 0 20px; box-shadow: -16px 0 48px rgba(43, 10, 28, 0.2); }
+
+/* Confirm */
+.modal-overlay.confirm-overlay { z-index: 1200; }
+.confirm-dialog { display: grid; gap: 8px; max-width: 420px; padding: 24px; }
+.confirm-dialog p { color: var(--ink-3); font-size: 0.9rem; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.confirm-dialog .gy-field { margin-top: 8px; }
+.confirm-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; }
+.confirm-actions .gy-btn:focus-visible { box-shadow: var(--ring); outline: none; }
+
+@keyframes sheet-in { from { transform: translateY(40px); opacity: 0; } }
+@media (max-width: 640px) {
+  .modal-overlay:not(.cp-overlay):not(.uc-drawer-overlay):not(.hr-drawer-overlay):not(.hr-editor-overlay):not(.hr-pdf-overlay),
+  .cf-overlay { align-items: flex-end; padding: 0; }
+  .editor-panel.modal-panel, .gy-form-card.gy-modal-panel, .gy-delete-panel.gy-modal-panel, .file-delete-panel.gy-form-card.gy-modal-panel, .editor-panel.modal-panel.send-back-dialog,
+  .ws-invite-dialog, .hr-dialog.ws-invite-dialog, .hr-dialog.ws-invite-dialog.is-wide, .cf-modal, .uc-dialog, .pn-modal, .confirm-dialog { animation: sheet-in var(--dur-slow) var(--ease-out); border-radius: 20px 20px 0 0; margin: auto 0 0; max-height: calc(100dvh - 28px); max-width: none !important; width: 100% !important; }
+  .editor-panel.modal-panel, .gy-form-card.gy-modal-panel, .gy-delete-panel.gy-modal-panel, .uc-dialog, .pn-modal { padding-inline: 16px; }
+  .editor-panel.modal-panel > .panel-heading, .gy-modal-panel > .gy-card-head, .uc-dialog > .uc-dialog-head, .pn-modal > .pn-modal-head { margin-inline: -16px; padding: 10px 12px 10px 16px; }
+  .ws-invite-dialog > .ws-dialog-head, .cf-modal > .cf-modal-head { padding: 12px 12px 12px 16px; }
+  .ws-dialog-body, .cf-modal-body { padding: 16px; }
+  .editor-panel.modal-panel > .modal-footer, .gy-modal-panel .gy-form-actions, .uc-dialog > .uc-dialog-actions, .pn-modal > .pn-modal-actions { margin-inline: -16px; }
+  .editor-panel.modal-panel > .modal-footer, .gy-modal-panel .gy-form-actions, .uc-dialog > .uc-dialog-actions, .pn-modal > .pn-modal-actions,
+  .ws-invite-dialog > .ws-dialog-actions, .cf-modal > .cf-modal-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .confirm-dialog { padding: 22px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .modal-overlay .modal-footer button, .modal-overlay .gy-form-actions .gy-btn, .uc-dialog-actions .gy-btn, .pn-modal-actions .gy-btn,
+  .modal-overlay .ws-dialog-actions .gy-btn, .cf-modal-foot .cf-btn, .confirm-actions .gy-btn { flex: 1 1 0; min-height: 46px; padding: 0 12px; width: auto; }
+  .cf-modal > .cf-modal-foot, .ws-invite-dialog > .ws-dialog-actions { flex-flow: row wrap; }
+  /* Three actions: the main one gets its own line. */
+  .ws-dialog-actions > .gy-btn:nth-child(3):last-child { flex-basis: 100%; }
+  .editor-panel.modal-panel > .panel-heading { align-items: center; flex-direction: row; justify-content: flex-start; }
+  .modal-overlay .modal-close, .modal-overlay [aria-label="Close"].gy-icon-btn, .cf-overlay [aria-label="Close"].cf-icon-btn { height: 40px; width: 40px; }
+  .editor-panel.modal-panel > .modal-close { margin: 0 -4px -56px 0; top: 10px; }
+  /* 16px stops iPhones zooming in when a field is tapped. */
+  .modal-overlay :is(input, select, textarea), .cf-modal :is(input, select, textarea) { font-size: 16px !important; }
+  .uc-drawer, .hr-drawer, .rf-drawer { border-radius: 0; }
+}
+@media (max-width: 420px) { .gy-modal-panel .gy-form-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .modal-overlay, .modal-overlay > *, .cf-modal { animation: none !important; } }

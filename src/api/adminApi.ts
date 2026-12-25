@@ -39,6 +39,9 @@ export type Pagination = {
 
 export type UserActivity = { cycleLogs: number; documents: number; consultations: number };
 
+/** A measure per day (IST), its total, and the total of the same span before. */
+export type AnalyticsTrend = { total: number; previous: number; series: { date: string; value: number }[] };
+
 export type PlatformAnalytics = {
   users: {
     total: number;
@@ -52,6 +55,8 @@ export type PlatformAnalytics = {
   consultations: { byStatus: Record<string, number>; revenue: number };
   schemes: { total: number; active: number };
   content: { blogs: number; reels: number };
+  /** Missing on a backend from before the trends were added. */
+  trends?: { days: number; signups: AnalyticsTrend; bookings: AnalyticsTrend; revenue: AnalyticsTrend };
   generatedAt: string;
 };
 
@@ -119,6 +124,7 @@ export type ListUsersParams = {
   search?: string;
   role?: string;
   status?: "active" | "suspended";
+  sort?: "newest" | "oldest" | "last_login" | "name";
   page?: number;
   limit?: number;
 };
@@ -130,6 +136,7 @@ export async function listUsers(
   if (params.search) q.set("search", params.search);
   if (params.role) q.set("role", params.role);
   if (params.status) q.set("status", params.status);
+  if (params.sort && params.sort !== "newest") q.set("sort", params.sort);
   q.set("page", String(params.page ?? 1));
   q.set("limit", String(params.limit ?? 20));
   return adminRequest(`/api/admin/users?${q.toString()}`);
@@ -141,18 +148,100 @@ export async function getUser(id: string): Promise<{ user: AdminUser; activity: 
 
 export async function setUserStatus(
   id: string,
-  isActive: boolean
+  isActive: boolean,
+  reason?: string
 ): Promise<{ user: AdminUser }> {
   return adminRequest(`/api/admin/users/${id}/status`, {
     method: "PATCH",
-    body: JSON.stringify({ isActive })
+    body: JSON.stringify({ isActive, reason })
+  });
+}
+
+/* ------------------------- Per-user controls ------------------------- */
+
+export type UserSessionInfo = {
+  id: string;
+  platform: string | null;
+  appVersion: string | null;
+  userAgent: string | null;
+  signedInAt: string;
+  lastActiveAt: string;
+  expiresAt: string;
+};
+
+export type UserEntitlement = {
+  id: string;
+  source: "plan" | "feature";
+  plan: { id: string; name: string; billingCycle: string } | null;
+  featureKey: string | null;
+  status: string;
+  /** Worked out on the server: running now, starts later, or over. */
+  state: "active" | "scheduled" | "ended";
+  startedAt: string | null;
+  expiresAt: string | null;
+  amount: number;
+  currency: string;
+  couponCode: string | null;
+  grantedByAdmin: boolean;
+  createdAt: string;
+};
+
+export type UserHistoryEntry = {
+  id: string;
+  action: string;
+  actor: string;
+  reason: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+};
+
+export type UserControls = {
+  sessions: UserSessionInfo[];
+  entitlements: UserEntitlement[];
+  history: UserHistoryEntry[];
+};
+
+/** Devices signed in, plan history and the team's actions on one account. */
+export async function getUserControls(id: string): Promise<UserControls> {
+  return adminRequest(`/api/admin/users/${id}/controls`);
+}
+
+/** Sign an account out on every device (users.manage). */
+export async function signOutUser(id: string, reason: string): Promise<{ sessions: number }> {
+  return adminRequest(`/api/admin/users/${id}/sign-out`, {
+    method: "POST",
+    body: JSON.stringify({ reason })
+  });
+}
+
+/** Give Premium free for 1–365 days; may come back as a pending approval. */
+export async function grantPremium(
+  id: string,
+  days: number,
+  reason: string
+): Promise<{ entitlement: UserEntitlement }> {
+  return adminRequest(`/api/admin/users/${id}/premium`, {
+    method: "POST",
+    body: JSON.stringify({ days, reason })
+  });
+}
+
+/** Take back Premium the team gave (never a paid plan). */
+export async function revokePremiumGrant(
+  id: string,
+  entitlementId: string,
+  reason: string
+): Promise<{ entitlement: UserEntitlement }> {
+  return adminRequest(`/api/admin/users/${id}/premium/${entitlementId}/revoke`, {
+    method: "POST",
+    body: JSON.stringify({ reason })
   });
 }
 
 /* ----------------------------- Analytics ----------------------------- */
 
-export async function getAnalytics(): Promise<PlatformAnalytics> {
-  return adminRequest(`/api/admin/analytics`);
+export async function getAnalytics(days = 30): Promise<PlatformAnalytics> {
+  return adminRequest(`/api/admin/analytics?days=${days}`);
 }
 
 /* ----------------------------- Audit logs ---------------------------- */

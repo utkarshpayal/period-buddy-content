@@ -1,11 +1,16 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Loader2, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { listAuditLogs, AuditLogEntry, Pagination } from "../api/adminApi";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination as Pager } from "../components/Pagination";
 
 const ACTION_FILTERS = [
   { value: "", label: "All" },
   { value: "user.status_changed", label: "User status" },
   { value: "user.viewed", label: "User viewed" },
+  { value: "user.signed_out_everywhere", label: "User signed out" },
+  { value: "user.premium_granted", label: "Premium given" },
+  { value: "user.premium_revoked", label: "Premium taken back" },
   { value: "doctor.invited", label: "Gynac invited" },
   { value: "doctor.updated", label: "Gynac updated" },
   { value: "doctor.deactivated", label: "Gynac deactivated" },
@@ -70,7 +75,6 @@ export const AuditLogsPage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Operations</p>
           <h2>Audit Logs</h2>
           <p className="subtitle-text">
             Privileged and security-sensitive actions. Entries reference IDs only — never medical
@@ -88,23 +92,19 @@ export const AuditLogsPage: React.FC = () => {
         </div>
       )}
 
-      <div className="admin-filter-row">
-        <span className="admin-filter-label">Action</span>
-        {ACTION_FILTERS.map((a) => (
-          <button
-            key={a.value || "all"}
-            type="button"
-            className={`admin-chip ${action === a.value ? "is-active" : ""}`}
-            onClick={() => setAction(a.value)}
-          >
-            {a.label}
-          </button>
-        ))}
+      <div className="app-filter-bar">
+        <select aria-label="Filter by action" className="app-filter-select" value={action} onChange={(e) => setAction(e.target.value)}>
+          {ACTION_FILTERS.map((a) => (
+            <option key={a.value || "all"} value={a.value}>
+              {a.value ? a.label : "All actions"}
+            </option>
+          ))}
+        </select>
       </div>
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading audit logs…</p>
         </div>
       ) : logs.length === 0 ? (
@@ -160,29 +160,7 @@ export const AuditLogsPage: React.FC = () => {
         </div>
       )}
 
-      {pagination && pagination.pages > 1 && (
-        <div className="admin-pagination">
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={!pagination.hasPrevPage}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <ChevronLeft size={16} /> Prev
-          </button>
-          <span className="admin-page-indicator">
-            Page {pagination.page} of {pagination.pages} · {pagination.total} entries
-          </span>
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={!pagination.hasNextPage}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next <ChevronRight size={16} />
-          </button>
-        </div>
-      )}
+      <Pager pagination={pagination} onPageChange={setPage} disabled={loading} itemLabel="entries" />
     </div>
   );
 };

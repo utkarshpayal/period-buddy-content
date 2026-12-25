@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Gift, Loader2, Power, ShieldCheck } from "lucide-react";
 import { ReferralSettings, getReferralSettings, updateReferralSettings } from "../../api/referralApi";
 import { useToast } from "../../components/Toast";
@@ -89,8 +90,8 @@ export const ReferralSettingsTab: React.FC<{ onChanged: () => void }> = ({ onCha
             <Switch
               checked={settings.enabled}
               disabled={!canManage || saving}
-              onChange={(on) => {
-                if (!on && !window.confirm("Pause the referral program? Gynacs won't be able to send new referrals.")) return;
+              onChange={async (on) => {
+                if (!on && !(await confirmAction({ title: "Pause the referral program?", message: "Gynacs won't be able to send new referrals.", confirmLabel: "Pause", danger: true }))) return;
                 save({ enabled: on }, on ? "Referrals turned on." : "Referrals paused.", { keepForm: true });
               }}
               label={settings.enabled ? "On" : "Paused"}
