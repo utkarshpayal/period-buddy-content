@@ -204,7 +204,7 @@
 /* Detail drawer */
 .rf-drawer-overlay {
   animation: rf-fade var(--dur-fast) ease;
-  background: rgba(30, 24, 35, 0.32);
+  background: rgba(43, 10, 28, 0.32);
   display: flex;
   inset: 0;
   justify-content: flex-end;
@@ -281,7 +281,7 @@
 /* --------------------------------------------------------- Portal: hero */
 
 .rf-hero {
-  background: linear-gradient(135deg, var(--ui-berry) 0%, var(--ui-berry-700) 55%, var(--ui-plum) 130%);
+  background: var(--surface-dark);
   border-radius: calc(var(--ui-radius) + 4px);
   box-shadow: var(--ui-shadow);
   color: #fff;
@@ -362,7 +362,7 @@
   display: inline-flex;
   flex-shrink: 0;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: 700;
   height: 28px;
   justify-content: center;
   width: 28px;
@@ -497,7 +497,7 @@
 
 .rf-banner {
   align-items: center;
-  background: linear-gradient(120deg, var(--ui-teal-50), var(--ui-berry-50));
+  background: var(--brand-tint);
   border: 1px solid var(--ui-line);
   border-radius: var(--ui-radius);
   color: var(--ui-ink);

@@ -1,0 +1,297 @@
+/* =========================================================================
+   Admin Workspace density. Staff come here to work through lists, so the
+   title and filters take one slim line each and the rows start near the top.
+   Scoped to .admin-shell: the Clinician portal keeps its roomier layout.
+   ========================================================================= */
+
+/* ------------------------------------------------------------- Page head */
+
+.admin-shell .workspace-page { gap: 14px; padding: 24px 32px 48px; }
+.admin-shell .topbar,
+.admin-shell .admin-page-head { align-items: center; flex-direction: row; flex-wrap: nowrap; gap: 16px; margin: 0; }
+.admin-shell .topbar > :first-child,
+.admin-shell .admin-page-head > :first-child { min-width: 0; }
+.admin-shell .topbar h2,
+.admin-shell .admin-page-head h2 { font-size: 1.5rem; letter-spacing: -0.035em; line-height: 1.2; }
+.admin-shell .subtitle-text,
+.admin-shell .admin-page-head .subtitle-text { font-size: 0.84rem; line-height: 1.4; margin: 2px 0 0; max-width: 96ch; }
+.admin-shell .header-actions { flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; width: auto; }
+.admin-shell .admin-section-title { margin: 6px 0 0; }
+.admin-shell .ws-shortcut-section .admin-section-title { margin: 12px 0 0; }
+
+/* -------------------------------------------------------------- Controls */
+
+.admin-shell .workspace-main-content .gy-btn,
+.admin-shell .header-actions .primary-action,
+.admin-shell .admin-page-head .primary-action,
+.admin-shell .header-actions .secondary-action { flex-shrink: 0; font-size: 0.84rem; min-height: 36px; padding: 0 14px; white-space: nowrap; }
+
+/* Filters: one line of 36px controls on the page itself, not a card. */
+.admin-shell .app-filter-bar,
+.admin-shell .aq-toolbar,
+.admin-shell .scheme-toolbar,
+.admin-shell .admin-toolbar { align-items: center; background: none; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+.admin-shell .scheme-search,
+.admin-shell .app-filter-bar .scheme-search,
+.admin-shell .admin-search,
+.admin-shell .library-panel .search-field { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; box-shadow: none; flex: 0 1 320px; height: 36px; margin: 0; max-width: none; min-width: 0; padding: 0 12px; }
+.admin-shell .scheme-search input,
+.admin-shell .admin-search input,
+.admin-shell .library-panel .search-field input { background: none; border: 0; font-size: 0.84rem; height: 100%; min-height: 0; padding: 0; }
+.admin-shell .scheme-search:focus-within,
+.admin-shell .library-panel .search-field:focus-within { border-color: var(--brand); box-shadow: var(--ring); }
+.admin-shell .scheme-search input:focus,
+.admin-shell .library-panel .search-field input:focus { box-shadow: none; outline: 0; }
+.admin-shell .app-filter-select { background-color: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px; flex: 0 1 auto; font-size: 0.84rem; height: 36px; max-width: 220px; min-height: 0; min-width: 0; padding: 0 32px 0 12px; width: auto; }
+
+.admin-shell .admin-chip,
+.admin-shell .filter-row .filter-chip { font-size: 0.8rem; min-height: 32px; padding: 0 12px; }
+
+/* ---------------------------------------------- Tables and number strips */
+
+.admin-shell .admin-table,
+.admin-shell .aq-table { font-size: 0.85rem; }
+.admin-shell .admin-table-card,
+.admin-shell .aq-table-card { box-shadow: none; margin: 0; }
+@media (min-width: 861px) {
+  .admin-shell .admin-table thead th,
+  .admin-shell .aq-table thead th { font-size: 0.78rem; font-weight: 600; letter-spacing: 0; padding: 9px 14px; text-transform: none; }
+  .admin-shell .admin-table tbody td,
+  .admin-shell .aq-table tbody td { padding: 7px 14px; }
+}
+.admin-shell .admin-table .admin-avatar { font-size: 0.7rem; height: 30px; width: 30px; box-shadow: none; }
+.admin-shell .workspace-main-content .admin-table .gy-btn { min-height: 32px; padding: 0 12px; }
+
+/* Counts read as one line of figures. */
+.admin-shell .ws-stat-row { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 0; }
+.admin-shell .ws-stat { align-items: baseline; background: none; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: row-reverse; gap: 6px; padding: 0; }
+.admin-shell .ws-stat strong { font-size: 1.15rem; }
+.admin-shell .ws-stat span { font-size: 0.84rem; }
+
+.admin-shell .admin-metric-grid { gap: 10px; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+.admin-shell .admin-metric { padding: 12px 14px; }
+.admin-shell .admin-metric-top { margin-bottom: 4px; }
+.admin-shell .admin-metric-icon { background: none; height: 20px; width: 20px; }
+.admin-shell .admin-metric-icon svg { height: 17px; width: 17px; }
+.admin-shell .admin-metric-value,
+.admin-shell .metric-card strong,
+.admin-shell .sub-kpi-value,
+.admin-shell .cf-kpi-value { font-size: 1.4rem; }
+.admin-shell .metric-card { gap: 2px; min-height: 0; padding: 14px 16px; }
+.admin-shell .sub-kpi { padding: 14px; }
+.admin-shell .cf-kpi { padding: 14px 16px; }
+
+/* ------------------------------------------------------ Content libraries */
+
+/* Search, status tabs and the count share a line; the list scrolls with the
+   page instead of inside its own box. */
+.admin-shell .content-layout.list-only .library-panel { align-items: center; background: none; border: 0; border-radius: 0; flex-flow: row wrap; gap: 8px 12px; height: auto; max-height: none; min-height: 0; overflow: visible; padding: 0; }
+.admin-shell .library-panel > .panel-heading { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+.admin-shell .library-panel > .panel-heading > span { font-size: 0.82rem; }
+.admin-shell .library-panel > .filter-row { flex: 0 1 300px; order: 1; }
+.admin-shell .library-panel > .filter-row .search-field { flex: 1 1 auto; }
+.admin-shell .library-panel > .admin-filter-row { flex-wrap: nowrap; gap: 6px; margin: 0; order: 2; }
+.admin-shell .library-panel > :not(.panel-heading):not(.filter-row):not(.admin-filter-row) { flex: 1 0 100%; order: 4; }
+.admin-shell .library-panel > .entry-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); max-width: 100%; min-width: 0; overflow: visible; padding: 4px 8px; }
+
+.admin-shell .entry-card { align-items: center; border-radius: 12px; gap: 4px 16px; grid-template-columns: minmax(0, 1fr) auto; padding: 9px 8px; }
+.admin-shell .entry-card + .entry-card::before { left: 8px; right: 8px; }
+.admin-shell .entry-card-main { align-items: center; gap: 12px; grid-template-columns: 32px minmax(0, 1fr); }
+.admin-shell .entry-icon { border-radius: 10px; height: 32px; width: 32px; }
+.admin-shell .entry-title-row { align-items: center; gap: 4px 8px; justify-content: flex-start; }
+.admin-shell .entry-title-row h4 { flex: 0 1 auto; font-size: 0.92rem; letter-spacing: -0.015em; margin: 0; }
+.admin-shell .entry-title-row .status-chip,
+.admin-shell .entry-title-row:has(.pending-chip) .status-chip { font-size: 0.72rem; margin: 0; min-width: 0; padding: 2px 8px; text-transform: capitalize; }
+.admin-shell .entry-card p { -webkit-line-clamp: 1; line-clamp: 1; font-size: 0.82rem; margin: 1px 0 2px; overflow-wrap: anywhere; }
+.admin-shell .entry-meta { font-size: 0.77rem; gap: 2px 12px; }
+.admin-shell .entry-meta svg { height: 12px; width: 12px; }
+.admin-shell .entry-actions { flex-wrap: nowrap; gap: 2px; margin: 0; }
+.admin-shell .entry-actions button { height: 34px; width: 34px; }
+
+/* --------------------------------------------------------------- Schemes */
+
+.admin-shell .scheme-app-list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); gap: 0; margin: 0; padding: 4px 16px; }
+.admin-shell .scheme-app-card { background: none; border: 0; border-radius: 0; margin: 0; overflow: visible; padding: 10px 0; }
+.admin-shell .scheme-app-card + .scheme-app-card { border-top: 1px solid var(--line); }
+.admin-shell .scheme-app-main { align-items: center; flex-wrap: nowrap; }
+.admin-shell .scheme-app-info { flex: 1 1 0; min-width: 0; }
+.admin-shell .scheme-app-title-row { gap: 4px 6px; }
+.admin-shell .scheme-app-title-row h3 { font-size: 0.92rem; letter-spacing: -0.015em; }
+.admin-shell .scheme-app-title-row .gy-pill { font-size: 0.72rem; padding: 1px 8px; }
+.admin-shell .scheme-app-meta { font-size: 0.79rem; margin: 2px 0 0; }
+.admin-shell .scheme-app-note { color: var(--ink-3); display: -webkit-box; font-size: 0.82rem; font-style: normal; margin: 1px 0 0; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.admin-shell .scheme-app-actions { flex-wrap: nowrap; }
+
+/* --------------------------------------------------------- Gynecologists */
+
+.admin-shell .gy-doc-grid { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); display: block; padding: 4px 16px; }
+.admin-shell .gy-doc-card { align-items: center; background: none; border: 0; border-radius: 0; display: grid; gap: 16px; grid-template-columns: minmax(260px, 1.4fr) minmax(140px, 1fr) 190px 156px 36px; padding: 10px 0; }
+.admin-shell .gy-doc-card + .gy-doc-card { border-top: 1px solid var(--line); }
+.admin-shell .gy-doc-head { align-items: center; gap: 12px; min-width: 0; }
+.admin-shell .doc-photo-md { height: 40px; width: 40px; }
+.admin-shell .doc-photo-md .doc-photo-initials { font-size: 0.84rem; }
+.admin-shell .gy-doc-id { align-items: center; column-gap: 8px; grid-template-columns: auto minmax(0, 1fr); row-gap: 0; }
+.admin-shell .gy-doc-id h4 { font-size: 0.92rem; letter-spacing: -0.015em; margin: 0; }
+.admin-shell .gy-doc-id .gy-pill { font-size: 0.72rem; grid-area: 1 / 2; margin: 0; padding: 1px 8px; white-space: nowrap; }
+.admin-shell .gy-doc-id p { font-size: 0.8rem; grid-column: 1 / -1; margin: 0; }
+.admin-shell .gy-doc-contact { gap: 1px; min-width: 0; }
+.admin-shell .gy-doc-contact li { font-size: 0.79rem; gap: 6px; }
+.admin-shell .gy-doc-contact svg { height: 12px; width: 12px; }
+.admin-shell .gy-doc-stats { border: 0; border-radius: 0; gap: 10px; grid-template-columns: repeat(3, auto); justify-content: space-between; overflow: visible; }
+.admin-shell .gy-doc-stats > div { border: 0; padding: 0; }
+.admin-shell .gy-doc-stats dt { font-size: 0.76rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.admin-shell .gy-doc-stats dd { font-size: 0.86rem; margin: 0; }
+.admin-shell .gy-doc-foot { margin: 0; }
+.admin-shell .workspace-main-content .gy-doc-foot .gy-btn { padding: 0 8px; }
+.admin-shell .gy-doc-menu { margin: 0; }
+@media (max-width: 1200px) {
+  .admin-shell .gy-doc-card { gap: 8px 16px; grid-template-columns: minmax(0, 1fr) 200px 156px 36px; }
+  .admin-shell .gy-doc-contact { display: flex; flex-wrap: wrap; gap: 2px 14px; grid-column: 1 / -1; grid-row: 2; padding-left: 52px; }
+}
+
+@media (max-width: 1060px) {
+  .admin-shell .gy-doc-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+  .admin-shell .gy-doc-head { grid-column: 1 / 3; }
+  .admin-shell .gy-doc-menu { grid-area: 1 / 3; }
+  .admin-shell .gy-doc-contact { padding-left: 0; }
+  .admin-shell .gy-doc-stats { grid-column: 1; grid-row: 3; }
+  .admin-shell .gy-doc-foot { grid-column: 2 / 4; grid-row: 3; }
+}
+
+/* ---------------------------------------------------- Push notifications */
+
+.pn-tabs { border-bottom: 1px solid var(--line-strong); display: flex; gap: 22px; }
+.pn-tabs button { align-items: center; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--ink-3); display: inline-flex; font-size: 0.9rem; font-weight: 600; gap: 6px; margin-bottom: -1px; min-height: 38px; padding: 0 2px; transition: color var(--dur-fast), border-color var(--dur-fast); }
+.pn-tabs button:hover { color: var(--ink); }
+.pn-tabs button[aria-selected="true"] { border-color: var(--brand); color: var(--ink); font-weight: 700; }
+.pn-tabs button:focus-visible { border-radius: 8px; box-shadow: var(--ring); outline: none; }
+.pn-tabs button span { background: var(--brand-tint-2); border-radius: 999px; color: var(--brand-dark); font-size: 0.72rem; font-weight: 700; padding: 1px 7px; }
+
+.admin-shell .pn-layout { gap: 28px; grid-template-columns: minmax(0, 1fr) 250px; }
+@media (max-width: 1080px) { .admin-shell .pn-layout { grid-template-columns: minmax(0, 1fr); } }
+.admin-shell .pn-card { border-radius: var(--radius-lg); }
+.admin-shell .pn-page .gy-alert { margin: 0; }
+.admin-shell .pn-step { gap: 10px; padding: 14px 20px 16px; }
+.admin-shell .pn-step-head { gap: 8px; }
+.admin-shell .pn-step-head h3 { font-size: 0.95rem; }
+.admin-shell .pn-step-num { background: none; height: auto; width: auto; font-size: 0.95rem; }
+.admin-shell .pn-modes { gap: 6px; }
+.admin-shell .pn-mode { align-items: center; border-width: 1px; column-gap: 8px; min-height: 38px; padding: 4px 12px; }
+.admin-shell .pn-mode.is-active { box-shadow: none; }
+.admin-shell .pn-mode-icon { grid-row: auto; }
+.admin-shell .pn-mode-icon svg { height: 16px; width: 16px; }
+.admin-shell .pn-mode-label { font-size: 0.84rem; }
+.admin-shell .pn-mode-hint { display: none; } /* the label says enough */
+.admin-shell .pn-reach { background: none; font-size: 0.8rem; padding: 0; }
+.admin-shell .pn-field { align-content: start; gap: 2px; min-width: 0; }
+.admin-shell .pn-field input,
+.admin-shell .pn-field select { font-size: 0.88rem; min-height: 38px; padding-block: 6px; }
+.admin-shell .pn-field textarea { font-size: 0.88rem; min-height: 76px; padding-block: 9px; }
+.pn-pair { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); }
+.admin-shell .pn-pair .pn-mode { padding: 4px 9px; column-gap: 6px; }
+.admin-shell .pn-pair .pn-mode-label { font-size: 0.8rem; }
+.admin-shell .pn-icon-trigger { min-height: 48px; padding-block: 6px; }
+.admin-shell .pn-drop { align-items: center; column-gap: 10px; grid-template-columns: auto minmax(0, 1fr); justify-items: start; min-height: 48px; padding: 6px 12px; row-gap: 0; text-align: left; }
+.admin-shell .pn-drop-icon { box-shadow: none; grid-row: span 2; height: 30px; margin: 0; width: 30px; }
+/* Send stays in reach however long the message gets. */
+.admin-shell .pn-send-row { background: var(--surface); border-radius: 0 0 var(--radius-lg) var(--radius-lg); border-top: 1px solid var(--line); bottom: 0; padding: 10px 20px; position: sticky; z-index: 2; }
+.admin-shell .pn-aside-label { font-size: 0.82rem; font-weight: 600; letter-spacing: 0; margin-bottom: 6px; text-transform: none; }
+.admin-shell .pn-aside .pn-phone { border-radius: 28px; padding: 40px 10px 36px; }
+.admin-shell .pn-aside .pn-phone-time { font-size: 2rem; margin-bottom: 12px; }
+
+.admin-shell .pn-history-head { margin: 0; min-height: 36px; }
+.admin-shell .pn-history { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); gap: 0; margin: 0; padding: 4px 16px; }
+.admin-shell .pn-item { background: none; border: 0; border-radius: 0; box-shadow: none; gap: 3px; padding: 11px 0; }
+.admin-shell .pn-item + .pn-item { border-top: 1px solid var(--line); }
+.admin-shell .pn-item-title { font-size: 0.92rem; }
+.admin-shell .pn-item-body { font-size: 0.83rem; }
+
+.admin-shell .gy-empty,
+.admin-shell .pn-empty { padding: 28px 16px; }
+
+/* ---------------------------------------------------------------- Phones */
+
+@media (max-width: 860px) {
+  .admin-shell .workspace-page { gap: 12px; padding: 16px 16px 40px; }
+  .admin-shell .topbar h2,
+  .admin-shell .admin-page-head h2 { font-size: 1.3rem; }
+  .admin-shell .topbar:has(.header-actions > :nth-child(3)) { align-items: flex-start; flex-wrap: wrap; }
+  .admin-shell .topbar:has(.header-actions > :nth-child(3)) .header-actions { flex: 1 0 100%; justify-content: flex-start; max-width: 100%; }
+  .admin-shell .topbar .subtitle-text,
+  .admin-shell .admin-page-head .subtitle-text { display: none; }
+  .admin-shell .header-actions > *,
+  .admin-shell .topbar .primary-action { width: auto; }
+
+  /* Search on its own line, then every select side by side. */
+  .admin-shell .scheme-search,
+  .admin-shell .app-filter-bar .scheme-search { flex: 1 0 100%; height: 42px; order: -1; }
+  .admin-shell .app-filter-select { flex: 1 1 0; height: 42px; max-width: none; padding-left: 10px; padding-right: 26px; text-overflow: ellipsis; }
+
+  .admin-shell .library-panel > .filter-row { flex: 1 0 100%; }
+  .admin-shell .library-panel .search-field { height: 42px; }
+  .admin-shell .library-panel > .admin-filter-row { flex: 1 0 100%; margin-inline: -16px; min-width: 0; max-width: calc(100% + 32px); overflow-x: auto; padding-inline: 16px; scrollbar-width: none; }
+  .admin-shell .library-panel > .admin-filter-row > * { flex-shrink: 0; }
+  .admin-shell .library-panel > .panel-heading { display: none; }
+  .admin-shell .library-panel > .entry-list { padding: 4px; }
+  .admin-shell .entry-card { grid-template-columns: minmax(0, 1fr); }
+  .admin-shell .entry-card-main { align-items: start; }
+  .admin-shell .entry-actions { justify-content: flex-start; margin-left: 34px; }
+  .admin-shell .entry-actions button { height: 40px; width: 40px; }
+
+  .admin-shell .scheme-app-main { align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+  .admin-shell .scheme-app-info { flex: 1 0 100%; }
+
+  .admin-shell .pn-step { padding-inline: 14px; }
+  .admin-shell .pn-modes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-shell .pn-modes-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-shell .pn-mode { justify-items: center; min-height: 44px; padding: 4px 6px; }
+  .admin-shell .pn-modes:not(.pn-modes-2) .pn-mode { grid-template-columns: 1fr; }
+  .admin-shell .pn-modes:not(.pn-modes-2) .pn-mode-label { font-size: 0.78rem; }
+  .admin-shell .pn-send-row { flex-wrap: nowrap; padding-inline: 14px; }
+}
+
+/* The preview phone is narrow: long titles wrap inside their card. */
+.admin-shell .pn-phone > * { max-width: 100%; min-width: 0; }
+.admin-shell .pn-phone * { min-width: 0; overflow-wrap: anywhere; }
+
+/* ------------------------------------ Queues (Support, Scheme applications) */
+
+/* The queue grows with the page rather than scrolling in a fixed-height box. */
+.admin-shell .aq-table-card { height: auto; min-height: 0; }
+@media (min-width: 861px) {
+  .admin-shell .aq-table .admin-avatar { box-shadow: none; font-size: 0.7rem; height: 30px; width: 30px; }
+  .admin-shell .sp-table { min-width: 860px; }
+  .admin-shell .sp-table tbody td { padding-inline: 10px; }
+  .admin-shell .sp-td-ticket { max-width: 290px; }
+  .admin-shell .sp-table .sp-preview { max-width: 270px; }
+  .admin-shell .sp-pill-stack { gap: 3px; }
+  .admin-shell .sp-pill-stack .gy-pill { font-size: 0.72rem; padding: 1px 8px; white-space: nowrap; }
+}
+@media (max-width: 860px) {
+  .admin-shell .topbar .header-actions,
+  .admin-shell .admin-page-head > .primary-action { width: auto; }
+  .admin-shell .aq-table { min-width: 0; }
+  .admin-shell .aq-table td.aq-td-check + td { flex: 1 0 calc(100% - 40px); max-width: calc(100% - 40px); }
+  .admin-shell .aq-table td.aq-td-check + td + td { flex: 1 0 100%; }
+  .admin-shell .sp-table td.sp-td-ticket { flex: 1 0 100%; }
+  .admin-shell .sp-table .sp-preview { max-width: 100%; }
+  .admin-shell .sp-row.is-awaiting td:first-child { box-shadow: none; }
+  .admin-shell .sp-row.is-awaiting { box-shadow: inset 3px 0 0 var(--brand); }
+  .admin-shell .sp-pill-stack { flex-direction: row; }
+}
+
+@media (max-width: 480px) {
+  .admin-shell .gy-doc-card { grid-template-columns: max-content minmax(0, 1fr) 40px; column-gap: 12px; }
+}
+@media (max-width: 370px) {
+  .admin-shell .gy-doc-stats { grid-column: 1 / -1; justify-content: start; gap: 24px; }
+  .admin-shell .gy-doc-foot { grid-column: 1 / -1; grid-row: 4; }
+}
+@media (max-width: 370px) {
+  /* Row actions go under the details instead of over the name. */
+  .admin-shell .rf-table tbody > tr > td:first-child { grid-column: 1 / -1; }
+  .admin-shell .rf-table tbody > tr > td.actions { grid-column: 1 / -1; grid-row: auto; order: 9; text-align: right; }
+  .admin-shell .topbar,
+  .admin-shell .admin-page-head { flex-wrap: wrap; gap: 8px; }
+  .admin-shell .gy-doc-id .gy-pill { grid-area: auto / 1; justify-self: start; margin-top: 3px; }
+}

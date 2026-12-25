@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Loader2, Percent, Send } from "lucide-react";
 import { PayoutSettings, PayoutSettingsInput, getPayoutSettings, updatePayoutSettings } from "../../api/financeApi";
 import { useToast } from "../../components/Toast";
@@ -64,7 +65,7 @@ export const SettingsTab: React.FC = () => {
     }
   };
 
-  const saveRules = (e: React.FormEvent) => {
+  const saveRules = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form || !settings) return;
     const empty = (Object.keys(form) as (keyof Form)[]).find((k) => form[k].trim() === "");
@@ -81,7 +82,7 @@ export const SettingsTab: React.FC = () => {
     if (!int(form.newMethodCooldownHours, 0, 168)) return toast.error("Waiting time must be 0 to 168 hours.");
     if (
       commission !== settings.defaultCommissionPercent &&
-      !window.confirm(`Change the default commission from ${settings.defaultCommissionPercent}% to ${commission}%? It applies to sessions paid from now on, for every doctor without a custom rate.`)
+      !(await confirmAction({ title: `Change the default commission from ${settings.defaultCommissionPercent}% to ${commission}%?`, message: "It applies to sessions paid from now on, for every doctor without a custom rate.", confirmLabel: "Change rate" }))
     ) {
       return;
     }
@@ -151,8 +152,8 @@ export const SettingsTab: React.FC = () => {
               <Switch
                 checked={settings.requireApproval}
                 disabled={!canManage || saving}
-                onChange={(on) => {
-                  if (!on && !window.confirm("Turn off approval? Withdrawals will be sent through Cashfree as soon as doctors request them.")) return;
+                onChange={async (on) => {
+                  if (!on && !(await confirmAction({ title: "Turn off approval?", message: "Withdrawals will be sent through Cashfree as soon as doctors request them.", confirmLabel: "Turn off", danger: true }))) return;
                   save({ requireApproval: on });
                 }}
                 label={settings.requireApproval ? "Required" : "Automatic"}

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { askReason, confirmAction } from "../components/ConfirmDialog";
 import {
   AlertCircle,
   Loader2,
@@ -34,6 +35,8 @@ import {
 } from "../api/schemeApplicationsApi";
 import { useAppContext } from "../context/AppContext";
 import { useNoticeToast } from "../components/Toast";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
 
 const STATUS_FILTERS: { key: SchemeApplicationStatus | "all"; label: string }[] = [
   { key: "all", label: "All" },
@@ -210,14 +213,17 @@ export const SchemeApplicationsPage: React.FC = () => {
       return next;
     });
 
-  const applyReview = (app: SchemeApplication, status: "approved" | "rejected" | "in_review") => {
+  const applyReview = async (app: SchemeApplication, status: "approved" | "rejected" | "in_review"): Promise<boolean> => {
     let reviewNote: string | undefined;
     if (status === "rejected") {
-      const input = window.prompt(
-        `Decline "${schemeName(app)}" for ${applicantName(app)}. Add a reason (optional):`,
-        ""
-      );
-      if (input === null) return Promise.resolve(false);
+      const input = await askReason({
+        title: `Decline ${applicantName(app)}'s application?`,
+        message: schemeName(app),
+        fieldLabel: "Reason (optional)",
+        confirmLabel: "Decline",
+        danger: true
+      });
+      if (input === null) return false;
       reviewNote = input.trim() || undefined;
     }
     return adminReviewApplication(app._id, { status, reviewNote }).then((res) => {
@@ -258,13 +264,19 @@ export const SchemeApplicationsPage: React.FC = () => {
     if (targets.length === 0) return;
     let reviewNote: string | undefined;
     if (status === "rejected") {
-      const input = window.prompt(`Decline ${targets.length} application(s). Add a reason (optional):`, "");
+      const input = await askReason({
+        title: `Decline ${targets.length} application${targets.length === 1 ? "" : "s"}?`,
+        fieldLabel: "Reason (optional)",
+        confirmLabel: "Decline",
+        danger: true
+      });
       if (input === null) return;
       reviewNote = input.trim() || undefined;
     } else if (
-      !window.confirm(
-        `${status === "approved" ? "Approve" : "Mark as in review"} ${targets.length} application(s)?`
-      )
+      !(await confirmAction({
+        title: `${status === "approved" ? "Approve" : "Mark as in review"}: ${targets.length} application${targets.length === 1 ? "" : "s"}?`,
+        confirmLabel: status === "approved" ? "Approve" : "Mark in review"
+      }))
     ) {
       return;
     }
@@ -344,7 +356,6 @@ export const SchemeApplicationsPage: React.FC = () => {
     <div className="workspace-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Government Schemes</p>
           <h2>Scheme Applications</h2>
           <p className="subtitle-text">
             Review, filter, and action users&apos; saved scheme applications.
@@ -520,7 +531,7 @@ export const SchemeApplicationsPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin" />
+          <NuraLoader />
           <span>Loading applications…</span>
         </div>
       ) : applications.length === 0 ? (
@@ -684,8 +695,8 @@ export const SchemeApplicationsPage: React.FC = () => {
           </div>
 
           {/* Pagination */}
-          <div className="scheme-pagination">
-            <label className="app-pagesize">
+          <Pagination pagination={{ page, pages, total, limit: pageSize }} onPageChange={load} itemLabel="applications" />
+          <label className="pager-size">
               Per page
               <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))}>
                 {PAGE_SIZES.map((n) => (
@@ -694,17 +705,7 @@ export const SchemeApplicationsPage: React.FC = () => {
                   </option>
                 ))}
               </select>
-            </label>
-            <button type="button" className="gy-btn gy-btn-ghost" disabled={page <= 1} onClick={() => load(page - 1)}>
-              Previous
-            </button>
-            <span className="scheme-page-indicator">
-              {rangeLabel} · Page {page} of {pages}
-            </span>
-            <button type="button" className="gy-btn gy-btn-ghost" disabled={page >= pages} onClick={() => load(page + 1)}>
-              Next
-            </button>
-          </div>
+          </label>
         </>
       )}
     </div>

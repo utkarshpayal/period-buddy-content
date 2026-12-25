@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertCircle, IndianRupee, Loader2, Package, Receipt, RefreshCw, Sparkles, TrendingUp, Users } from "lucide-react";
+import { AlertCircle, IndianRupee, Package, Receipt, RefreshCw, Sparkles, TrendingUp, Users } from "lucide-react";
 import {
   Entitlement,
   SubscriptionOverview,
@@ -7,6 +7,8 @@ import {
   getSubscriptionOverview,
   getSubscriptionSettings
 } from "../../api/subscriptionApi";
+import { NuraLoader } from "../../components/NuraLoader";
+import { Pagination } from "../../components/Pagination";
 
 type Tone = "rose" | "plum" | "teal" | "amber";
 
@@ -151,7 +153,7 @@ export const OverviewTab: React.FC = () => {
   if (loading && !data) {
     return (
       <div className="gy-empty">
-        <Loader2 size={20} className="spin" />
+        <NuraLoader />
         <span>Loading overview…</span>
       </div>
     );
@@ -266,29 +268,7 @@ export const OverviewTab: React.FC = () => {
           </div>
         )}
 
-        {data.pagination.pages > 1 && (
-          <div className="sub-table-foot">
-            <button
-              type="button"
-              className="gy-btn gy-btn-ghost"
-              disabled={page <= 1 || loading}
-              onClick={() => load(page - 1)}
-            >
-              Previous
-            </button>
-            <span>
-              Page {page} of {data.pagination.pages}
-            </span>
-            <button
-              type="button"
-              className="gy-btn gy-btn-ghost"
-              disabled={page >= data.pagination.pages || loading}
-              onClick={() => load(page + 1)}
-            >
-              Next
-            </button>
-          </div>
-        )}
+        <Pagination pagination={data.pagination} onPageChange={load} disabled={loading} itemLabel="transactions" />
       </section>
     </div>
   );

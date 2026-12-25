@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { AlertCircle, Clock, Eye, EyeOff, FileText, Loader2, LogIn, Mail, Smartphone, Stethoscope } from "lucide-react";
+import { AlertCircle, Clock, Eye, EyeOff, Loader2, LogIn, Mail } from "lucide-react";
+import { AuthFrame } from "../components/AuthFrame";
 import { useAppContext } from "../context/AppContext";
 import { resendLoginCode, type LoginChallenge } from "../api/authApi";
 
@@ -78,28 +79,10 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="auth-screen">
-      <aside className="auth-aside" aria-hidden>
-        <div className="auth-aside-brand">
-          <img src="/images/logo.png" alt="" />
-          <span>The Nura Care</span>
-        </div>
-        <div className="auth-aside-copy">
-          <h1>One workspace for everyone behind Nura.</h1>
-          <p>Sign in with your work account. You'll only see the tools your role needs.</p>
-        </div>
-        <ul className="auth-aside-list">
-          <li><FileText size={18} /> Content teams write, review and publish</li>
-          <li><Smartphone size={18} /> App teams run users, pushes and plans</li>
-          <li><Stethoscope size={18} /> Gynecologists manage consultations</li>
-        </ul>
-      </aside>
-
-      <main className="auth-main">
+    <AuthFrame line="One workspace for everyone behind Nura.">
         {challenge ? (
           <form className="auth-form" onSubmit={handleVerify} noValidate>
-            <img className="auth-form-logo" src="/images/logo.png" alt="The Nura Care" />
-            <h2>{challenge.method === "totp" ? "Enter your code" : "Check your email"}</h2>
+            <h1>{challenge.method === "totp" ? "Enter your code" : "Check your email"}</h1>
             <p className="auth-form-sub">
               {challenge.method === "totp"
                 ? "Open your authenticator app and enter the 6-digit code for The Nura. Lost your phone? Use a recovery code."
@@ -156,9 +139,8 @@ export const LoginPage: React.FC = () => {
           </form>
         ) : (
         <form className="auth-form" onSubmit={handleSubmit} noValidate>
-          <img className="auth-form-logo" src="/images/logo.png" alt="The Nura Care" />
-          <h2>Welcome back</h2>
-          <p className="auth-form-sub">Sign in to your Nura workspace</p>
+          <h1>Sign in</h1>
+          <p className="auth-form-sub">Use your work account.</p>
 
           {sessionExpired && !errorMsg && (
             <div className="login-info-alert">
@@ -216,7 +198,6 @@ export const LoginPage: React.FC = () => {
           </p>
         </form>
         )}
-      </main>
-    </div>
+    </AuthFrame>
   );
 };

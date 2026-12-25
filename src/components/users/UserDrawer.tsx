@@ -156,7 +156,7 @@ export const UserDrawer: React.FC<{
 
   // The dialogs are siblings after the drawer, not inside it: a click on a
   // dialog's backdrop must not bubble to the drawer's, and Escape closes the
-  // last overlay in the page (lib/escapeToClose.ts).
+  // last overlay in the page (lib/modalBehaviour.ts).
   return (
     <>
     <div className="modal-overlay uc-drawer-overlay" data-esc-close onClick={onClose}>

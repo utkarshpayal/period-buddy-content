@@ -2,7 +2,6 @@ import React from "react";
 import {
   CalendarClock,
   Copy,
-  Loader2,
   Pause,
   Pencil,
   Play,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import type { PushSchedule, ScheduleRepeat, ScheduleStatus, ScheduleTiming } from "../../api/adminApi";
 import { TapChip } from "./storeLink";
+import { NuraLoader } from "../../components/NuraLoader";
 
 /*
  * Scheduling pieces for NotificationsPage: the "When" step of the composer
@@ -356,7 +356,7 @@ export const ScheduledList: React.FC<{
   if (loading) {
     return (
       <div className="gy-empty">
-        <Loader2 className="spin-icon" size={22} />
+        <NuraLoader />
         <p>Loading scheduled pushes…</p>
       </div>
     );

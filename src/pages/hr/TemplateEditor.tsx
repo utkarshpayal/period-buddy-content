@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Eye, Loader2, MousePointerClick, PenLine, Save, Sparkles, Trash2, Upload, X } from "lucide-react";
 import {
   Box,
@@ -17,6 +18,7 @@ import {
 import { LoadedPdf, detectPlaceholders, loadPdf, renderPage } from "../../lib/pdf";
 import { useToast } from "../../components/Toast";
 import { PdfModal, placeholderLabel, useHrMeta } from "./shared";
+import { NuraLoader } from "../../components/NuraLoader";
 
 const MM = 72 / 25.4; // points per millimetre
 const toMm = (pt: number) => Math.round((pt / MM) * 10) / 10;
@@ -368,7 +370,6 @@ export const TemplateEditor: React.FC<{
       <div className="hr-editor" role="dialog" aria-modal="true" aria-label="Template editor">
         <header className="hr-editor-head">
           <div>
-            <p className="eyebrow">Letter template</p>
             <h3>{form.name.trim() || "New template"}</h3>
           </div>
           <div className="hr-row-actions">
@@ -380,7 +381,9 @@ export const TemplateEditor: React.FC<{
               type="button"
               className="gy-icon-btn"
               aria-label="Close"
-              onClick={() => (!dirty || window.confirm("Close without saving your changes?")) && onClose()}
+              onClick={async () => {
+                if (!dirty || (await confirmAction({ title: "Close without saving?", message: "Your changes to this template will be lost.", confirmLabel: "Discard", danger: true }))) onClose();
+              }}
             >
               <X size={18} />
             </button>
@@ -551,7 +554,7 @@ export const TemplateEditor: React.FC<{
 
           <section className="hr-editor-canvas">
             {pdfLoading ? (
-              <div className="gy-empty"><Loader2 className="spin-icon" size={22} /><p>Opening the PDF…</p></div>
+              <div className="gy-empty"><NuraLoader /><p>Opening the PDF…</p></div>
             ) : !pdf ? (
               <label className="hr-dropzone">
                 <Upload size={26} />

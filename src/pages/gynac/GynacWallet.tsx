@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Banknote, Building2, Clock, Loader2, Plus, Send, ShieldCheck, Smartphone, Star, Trash2 } from "lucide-react";
 import {
   NewPayoutMethod,
@@ -267,7 +268,7 @@ export const PayoutMethodsCard: React.FC<{
   const canAdd = data.rules.payoutsEnabled && data.methods.length < 3;
 
   const remove = async (m: PayoutMethod) => {
-    if (!window.confirm(`Remove ${m.display}? You can add it again later.`)) return;
+    if (!(await confirmAction({ title: `Remove ${m.display}?`, message: "You can add it again later.", confirmLabel: "Remove", danger: true }))) return;
     setBusyId(m._id);
     setError(null);
     try {
@@ -392,7 +393,7 @@ export const WithdrawalsCard: React.FC<{
   }, [inFlight, onChanged]);
 
   const cancel = async (p: Payout) => {
-    if (!window.confirm(`Cancel this ${formatMoney(p.amount)} withdrawal? The money stays in your wallet.`)) return;
+    if (!(await confirmAction({ title: `Cancel this ${formatMoney(p.amount)} withdrawal?`, message: "The money stays in your wallet.", confirmLabel: "Cancel withdrawal", cancelLabel: "Keep it", danger: true }))) return;
     setBusyId(p._id);
     setError(null);
     try {

@@ -30,7 +30,6 @@ export const SubscriptionsPage: React.FC = () => {
     <div className="workspace-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Monetization</p>
           <h2>Subscriptions</h2>
           <p className="subtitle-text">
             Turn premium features on or off, price them individually or bundle them into plans,

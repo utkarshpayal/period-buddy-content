@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { AlertCircle, Check, Download, Eraser, Loader2, PenLine, Upload } from "lucide-react";
 import { HrApiError, SignSession, downloadBlob, signApi } from "../api/hrApi";
 import { LoadedPdf, loadPdf, renderPage } from "../lib/pdf";
+import { NuraLoader } from "../components/NuraLoader";
 
 /*
  * Public e-signing page (docs/hr-documents.md): the link in an offer-letter
@@ -91,7 +92,7 @@ export const SignPage: React.FC = () => {
       <div className="sign-page">
         {header()}
         <div className="sign-card sign-center">
-          <Loader2 className="spin-icon" size={26} />
+          <NuraLoader />
           <p>Opening your document…</p>
         </div>
       </div>

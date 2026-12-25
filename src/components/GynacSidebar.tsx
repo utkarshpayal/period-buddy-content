@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import React, { useEffect, useRef, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import {
   LayoutGrid,
   CalendarCheck,
@@ -19,6 +19,13 @@ export const GynacSidebar: React.FC = () => {
   const { authSession, logout } = useAppContext();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
+  const { pathname } = useLocation();
+  const nav = useRef<HTMLElement>(null);
+
+  // A long menu opens at the current page, not at the top.
+  useEffect(() => {
+    nav.current?.querySelector(".active")?.scrollIntoView({ block: "nearest" });
+  }, [pathname, open]);
 
   const userFullName = [authSession?.user?.firstName, authSession?.user?.lastName]
     .filter(Boolean)
@@ -41,7 +48,6 @@ export const GynacSidebar: React.FC = () => {
     <Link to="/" className="brand-lockup" aria-label="Clinician Portal home" onClick={close}>
       <img className="sidebar-logo" src="/images/logo.png" alt="" />
       <div>
-        <p className="eyebrow">The Nura Care</p>
         <h1>Clinician Portal</h1>
       </div>
     </Link>
@@ -67,7 +73,7 @@ export const GynacSidebar: React.FC = () => {
       <aside className={`sidebar ${open ? "open" : ""}`}>
       {brand}
 
-      <nav className="type-nav" aria-label="Clinician navigation">
+      <nav ref={nav} className="type-nav" aria-label="Clinician navigation">
         <p className="nav-section-label">Overview</p>
         <NavLink to="/" end className={link} onClick={close}>
           <LayoutGrid size={18} />
@@ -118,10 +124,9 @@ export const GynacSidebar: React.FC = () => {
               <span className="user-role-badge dept-clinical">Gynecologist</span>
             </div>
           </div>
-          <button onClick={() => { close(); logout(); }} className="logout-btn" type="button">
-            <LogOut size={16} />
-            Log out
-          </button>
+          <button onClick={() => { close(); logout(); }} className="logout-btn" type="button" aria-label="Log out" title="Log out">
+              <LogOut size={17} />
+            </button>
         </div>
       )}
       </aside>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { Stethoscope, UserPlus, Loader2, AlertCircle, Mail, Copy, X, Search, Trash2 } from "lucide-react";
 import { twoFactorApi } from "../api/authApi";
 import {
@@ -23,6 +24,7 @@ import { useAppContext } from "../context/AppContext";
 import { useNoticeToast } from "../components/Toast";
 import { Pagination, type PageInfo } from "../components/Pagination";
 import { GynacPicker } from "../components/GynacPicker";
+import { NuraLoader } from "../components/NuraLoader";
 
 const emptyForm = {
   name: "",
@@ -237,9 +239,7 @@ export const DoctorsPage: React.FC = () => {
 
   const handleResetTwoStep = async (doc: AdminDoctor) => {
     if (
-      !window.confirm(
-        `Reset ${doc.name}'s authenticator app? Do this only if they lost their phone and recovery codes. They'll sign in with emailed codes and can set up a new app.`
-      )
+      !(await confirmAction({ title: `Reset ${doc.name}'s authenticator app?`, message: "They'll sign in with emailed codes and can set up a new app. Do this only if they lost their phone and recovery codes.", confirmLabel: "Reset", danger: true }))
     )
       return;
     setNotice(null);
@@ -255,9 +255,7 @@ export const DoctorsPage: React.FC = () => {
 
   const handleDeactivate = async (doc: AdminDoctor) => {
     if (
-      !window.confirm(
-        `Deactivate ${doc.name}? Their login stops working, they're hidden from booking, and open consultations are cancelled (patients are told). You can reactivate them later.`
-      )
+      !(await confirmAction({ title: `Deactivate ${doc.name}?`, message: "Their login stops working, they're hidden from booking, and open consultations are cancelled (patients are told). You can reactivate them later.", confirmLabel: "Deactivate", danger: true }))
     )
       return;
     setNotice(null);
@@ -288,7 +286,7 @@ export const DoctorsPage: React.FC = () => {
   };
 
   const handleRemovePhoto = async (doc: AdminDoctor) => {
-    if (!window.confirm(`Remove ${doc.name}'s profile photo?`)) return;
+    if (!(await confirmAction({ title: `Remove ${doc.name}'s photo?`, confirmLabel: "Remove", danger: true }))) return;
     setError(null);
     setPhotoBusyId(doc._id);
     try {
@@ -333,7 +331,6 @@ export const DoctorsPage: React.FC = () => {
     <div className="workspace-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Clinician Network</p>
           <h2>Gynecologists</h2>
           <p className="subtitle-text">
             Invite gynecologists, manage their availability, and oversee the consultation network.
@@ -508,7 +505,7 @@ export const DoctorsPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading gynecologists…</p>
         </div>
       ) : doctors.length === 0 ? (

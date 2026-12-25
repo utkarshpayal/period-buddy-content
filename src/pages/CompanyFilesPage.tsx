@@ -56,6 +56,8 @@ import {
 } from "../api/companyFoldersApi";
 import { useAppContext } from "../context/AppContext";
 import { useNoticeToast } from "../components/Toast";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
 
 const PAGE_SIZE = 24;
 const VIEW_MODE_KEY = "period-buddy-company-files-view";
@@ -634,7 +636,6 @@ export const CompanyFilesPage: React.FC = () => {
     <div className="workspace-page">
       <header className="topbar">
         <div>
-          <p className="eyebrow">Company Library</p>
           <h2>Company Files</h2>
           <p className="subtitle-text">
             Pitch decks, flow diagrams, brand assets, and links — everything in one place.
@@ -1225,7 +1226,7 @@ export const CompanyFilesPage: React.FC = () => {
 
       {loading || (!isSearching && foldersLoading) ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin" />
+          <NuraLoader />
           <span>Loading…</span>
         </div>
       ) : assets.length === 0 && (isSearching || folders.length === 0) ? (
@@ -1436,19 +1437,7 @@ export const CompanyFilesPage: React.FC = () => {
         </div>
       )}
 
-      {!loading && pages > 1 && (
-        <div className="scheme-pagination">
-          <button className="gy-btn gy-btn-ghost" type="button" disabled={page <= 1} onClick={() => load(page - 1)}>
-            Previous
-          </button>
-          <span className="scheme-page-indicator">
-            Page {page} of {pages}
-          </span>
-          <button className="gy-btn gy-btn-ghost" type="button" disabled={page >= pages} onClick={() => load(page + 1)}>
-            Next
-          </button>
-        </div>
-      )}
+      {!loading && <Pagination pagination={{ page, pages, total, limit: PAGE_SIZE }} onPageChange={load} itemLabel="files" />}
     </div>
   );
 };

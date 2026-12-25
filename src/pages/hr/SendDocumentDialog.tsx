@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Check, Eye, FileCheck2, Loader2, Mail, PenLine } from "lucide-react";
 import { HrApiError, HrDocument, HrMember, HrTemplate, fullName, hrApi, memberValue } from "../../api/hrApi";
 import { useToast } from "../../components/Toast";
@@ -86,7 +87,7 @@ export const SendDocumentDialog: React.FC<{
   const generate = async (send: boolean) => {
     if (!template || !member) return;
     if (unfilled.length) return setError(`Fill in: ${unfilled.map((k) => placeholderLabel(k, meta)).join(", ")}.`);
-    if (send && !window.confirm(`Email “${template.name}” to ${member.email}?`)) return;
+    if (send && !(await confirmAction({ title: `Email “${template.name}” to ${member.email}?`, confirmLabel: "Send email" }))) return;
     setBusy(send ? "send" : "generate");
     setError(null);
     try {

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { BellRing, Loader2, RefreshCw, Users, Baby } from "lucide-react";
 import {
   getAutoNotifications,
@@ -7,6 +8,7 @@ import {
 } from "../api/adminApi";
 import { useAppContext } from "../context/AppContext";
 import { PERMISSIONS } from "../auth/access";
+import { NuraLoader } from "../components/NuraLoader";
 
 const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "–");
 
@@ -42,7 +44,7 @@ export const AutoNotificationsPage: React.FC = () => {
   }, []);
 
   const toggle = async (key: string, enabled: boolean, label: string) => {
-    if (!enabled && !window.confirm(`Turn off “${label}” for every user? Their own settings are kept.`)) return;
+    if (!enabled && !(await confirmAction({ title: `Turn off “${label}” for everyone?`, message: "People's own settings are kept.", confirmLabel: "Turn off", danger: true }))) return;
     setBusyKey(key);
     setError(null);
     try {
@@ -58,7 +60,6 @@ export const AutoNotificationsPage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Push notifications</p>
           <h2>Automatic notifications</h2>
           <p className="subtitle-text">
             Reminders the app sends on its own, at each person’s chosen time (9 AM by default), at most 2 a day and never after
@@ -78,7 +79,7 @@ export const AutoNotificationsPage: React.FC = () => {
 
       {loading && !data ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading…</p>
         </div>
       ) : data ? (

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { 
   BookOpen, Search, Plus, Save, PencilLine, Trash2, Loader2, AlertCircle, Leaf, Sparkles, Heart, X,
   Droplet, ShieldCheck, LayoutGrid, CheckCircle2, PlayCircle, Headphones
@@ -15,6 +16,9 @@ import { uid } from "../lib/uid";
 import { useUnsavedChanges, useUploadGuard } from "../lib/useEditorGuards";
 import { richTextToPlain } from "../lib/richText";
 import { RichTextEditor } from "../components/richText";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
+import { usePaged } from "../lib/usePaged";
 
 const emptyGuide = (): ContentItem => ({
   id: uid(),
@@ -142,6 +146,7 @@ export const GuidesPage: React.FC = () => {
       return matchesStatus && (!search || searchable.includes(search));
     });
   }, [guides, query, statusFilter]);
+  const { rows, pagination, setPage } = usePaged(filteredGuides, 10, [query, statusFilter].join("|"));
 
   const updateDraft = <K extends keyof ContentItem>(key: K, value: ContentItem[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -173,15 +178,15 @@ export const GuidesPage: React.FC = () => {
   const { uploading, report } = useUploadGuard();
   const confirmDiscard = useUnsavedChanges(draft, isEditorOpen);
 
-  const closeEditor = () => {
-    if (!confirmDiscard()) return;
+  const closeEditor = async () => {
+    if (!(await confirmDiscard())) return;
     setIsEditorOpen(false);
     setEditingId(null);
     setFormError(null);
   };
 
   const handleDelete = async (guide: ContentItem) => {
-    if (window.confirm(`Are you sure you want to delete "${guide.title}"?`)) {
+    if (await confirmAction({ title: `Delete “${guide.title}”?`, confirmLabel: "Delete", danger: true })) {
       setDeletingId(guide.id);
       await deleteItem(guide.id, guide.type);
       setDeletingId(null);
@@ -278,7 +283,7 @@ export const GuidesPage: React.FC = () => {
           <div className="entry-list">
             {isLoading ? (
               <div className="empty-state">
-                <Loader2 className="spin-icon" size={28} />
+                <NuraLoader />
                 <h4>Loading Resources...</h4>
               </div>
             ) : filteredGuides.length === 0 ? (
@@ -288,11 +293,10 @@ export const GuidesPage: React.FC = () => {
                 <p>Create a new wellbeing guide using the editor panel.</p>
               </div>
             ) : (
-              filteredGuides.map((guide) => (
+              rows.map((guide) => (
                 <article
                   className={editingId === guide.id ? "entry-card selected" : "entry-card"}
                   key={guide.id}
-                  style={{ borderLeft: `4px solid ${guide.color || "#ccc"}` }}
                 >
                   <div className="entry-card-main">
                     <div className="entry-icon guide" style={{ color: guide.color }}>
@@ -333,12 +337,13 @@ export const GuidesPage: React.FC = () => {
               ))
             )}
           </div>
+          <Pagination pagination={pagination} onPageChange={setPage} itemLabel="guides" />
         </div>
 
       </div>
 
       {isEditorOpen && (
-        <div className="modal-overlay" onClick={closeEditor}>
+        <div className="modal-overlay" data-esc-close data-own-guard onClick={closeEditor}>
         <form className="editor-panel modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
           <button aria-label="Close" className="modal-close" onClick={closeEditor} type="button">
             <X size={18} />
@@ -506,7 +511,7 @@ export const GuidesPage: React.FC = () => {
               <WellbeingAppPreview draft={draft} />
             </aside>
           ) : (
-            <aside className="preview-pane" style={{ borderLeft: `5px solid ${draft.color}` }}>
+            <aside className="preview-pane">
               <div className="preview-heading">
                 <span className={`status-chip ${draft.status}`}>{statusLabel(draft.status)}</span>
                 <ReviewChip item={draft} />

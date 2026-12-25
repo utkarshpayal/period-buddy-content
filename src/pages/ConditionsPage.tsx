@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { 
   Heart, Search, Plus, Save, PencilLine, Trash2, Loader2, AlertCircle, Sparkles, Activity, X
 } from "lucide-react";
@@ -13,6 +14,9 @@ import { uid } from "../lib/uid";
 import { useUnsavedChanges, useUploadGuard } from "../lib/useEditorGuards";
 import { richTextToPlain } from "../lib/richText";
 import { RichTextEditor } from "../components/richText";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
+import { usePaged } from "../lib/usePaged";
 
 const emptyCondition = (): ContentItem => ({
   id: uid(),
@@ -76,6 +80,7 @@ export const ConditionsPage: React.FC = () => {
       return matchesStatus && (!search || searchable.includes(search));
     });
   }, [conditions, query, statusFilter]);
+  const { rows, pagination, setPage } = usePaged(filteredConditions, 10, [query, statusFilter].join("|"));
 
   const updateDraft = <K extends keyof ContentItem>(key: K, value: ContentItem[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -102,15 +107,15 @@ export const ConditionsPage: React.FC = () => {
   const { uploading, report } = useUploadGuard();
   const confirmDiscard = useUnsavedChanges(draft, isEditorOpen);
 
-  const closeEditor = () => {
-    if (!confirmDiscard()) return;
+  const closeEditor = async () => {
+    if (!(await confirmDiscard())) return;
     setIsEditorOpen(false);
     setEditingId(null);
     setFormError(null);
   };
 
   const handleDelete = async (condition: ContentItem) => {
-    if (window.confirm(`Are you sure you want to delete "${condition.title}"?`)) {
+    if (await confirmAction({ title: `Delete “${condition.title}”?`, confirmLabel: "Delete", danger: true })) {
       setDeletingId(condition.id);
       await deleteItem(condition.id, "issue");
       setDeletingId(null);
@@ -203,7 +208,7 @@ export const ConditionsPage: React.FC = () => {
           <div className="entry-list">
             {isLoading ? (
               <div className="empty-state">
-                <Loader2 className="spin-icon" size={28} />
+                <NuraLoader />
                 <h4>Loading Conditions...</h4>
               </div>
             ) : filteredConditions.length === 0 ? (
@@ -213,11 +218,10 @@ export const ConditionsPage: React.FC = () => {
                 <p>Create a new condition profile using the editor panel.</p>
               </div>
             ) : (
-              filteredConditions.map((condition) => (
+              rows.map((condition) => (
                 <article
                   className={editingId === condition.id ? "entry-card selected" : "entry-card"}
                   key={condition.id}
-                  style={{ borderLeft: `4px solid ${condition.color || "#ccc"}` }}
                 >
                   <div className="entry-card-main">
                     <div className="entry-icon condition" style={{ color: condition.color }}>
@@ -257,12 +261,13 @@ export const ConditionsPage: React.FC = () => {
               ))
             )}
           </div>
+          <Pagination pagination={pagination} onPageChange={setPage} itemLabel="conditions" />
         </div>
 
       </div>
 
       {isEditorOpen && (
-        <div className="modal-overlay" onClick={closeEditor}>
+        <div className="modal-overlay" data-esc-close data-own-guard onClick={closeEditor}>
         <form className="editor-panel modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
           <button aria-label="Close" className="modal-close" onClick={closeEditor} type="button">
             <X size={18} />
@@ -456,7 +461,7 @@ export const ConditionsPage: React.FC = () => {
             </div>
           </div>
 
-          <aside className="preview-pane" style={{ borderLeft: `5px solid ${draft.color}` }}>
+          <aside className="preview-pane">
             <div className="preview-heading">
               <span className={`status-chip ${draft.status}`}>{statusLabel(draft.status)}</span>
               <ReviewChip item={draft} />

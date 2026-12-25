@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import {
   ArrowLeft,
   ArrowRight,
@@ -45,6 +46,7 @@ import {
 } from "../../components/ui";
 import { Pagination, PageInfo } from "../../components/Pagination";
 import { useToast } from "../../components/Toast";
+import { NuraLoader } from "../../components/NuraLoader";
 
 const VIEWS: { value: CommunityView; label: string }[] = [
   { value: "unanswered", label: "Needs an answer" },
@@ -288,7 +290,7 @@ export const GynacCommunity: React.FC = () => {
   };
 
   const remove = async (commentId: string) => {
-    if (!selected || deleting || !window.confirm("Delete your answer? Members will no longer see it.")) return;
+    if (!selected || deleting || !(await confirmAction({ title: "Delete your answer?", message: "Members will no longer see it.", confirmLabel: "Delete", danger: true }))) return;
     setDeleting(commentId);
     try {
       const { post } = await deleteCommunityAnswer(selected.id, commentId);
@@ -337,7 +339,6 @@ export const GynacCommunity: React.FC = () => {
     return (
       <div className="gx-page">
         <PageHeader
-          eyebrow="Community Forum"
           title="Clinical Question & Answer"
           actions={
             <button type="button" className="gx-btn gx-btn-ghost" onClick={back}>
@@ -493,7 +494,7 @@ export const GynacCommunity: React.FC = () => {
             <Card title={`Thread Replies (${comments.length})`}>
               {detailLoading ? (
                 <div className="gx-center-pad" style={{ padding: "30px 0" }}>
-                  <Loader2 className="spin-icon" size={22} color="var(--ui-berry)" />
+                  <NuraLoader />
                 </div>
               ) : comments.length === 0 ? (
                 <p className="gx-muted" style={{ margin: 0, padding: "8px 0" }}>
@@ -550,7 +551,6 @@ export const GynacCommunity: React.FC = () => {
   return (
     <div className="gx-page">
       <PageHeader
-        eyebrow="Community Medical Q&A"
         title="Patient Community Questions"
         subtitle="Browse questions asked by members in the Nura app. Your answers provide verified medical guidance."
         actions={
@@ -643,7 +643,7 @@ export const GynacCommunity: React.FC = () => {
         <ErrorState message={error} onRetry={load} />
       ) : loading && posts.length === 0 ? (
         <div className="gx-center-pad" style={{ padding: "60px 0" }}>
-          <Loader2 className="spin-icon" size={26} color="var(--ui-berry)" />
+          <NuraLoader />
           <p className="gx-muted" style={{ marginTop: 10 }}>
             Loading community questions…
           </p>
