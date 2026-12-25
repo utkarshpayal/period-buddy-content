@@ -44,7 +44,7 @@
   /* Neutrals: slightly warm/plum so grays sit with the rose. ink-4 is the
      lightest text color that still clears 4.5:1 on white; ink-5 is for
      placeholders, disabled states and decoration only. */
-  --ink: #1E1823;
+  --ink: #24101B;
   --ink-2: #453C4C;
   --ink-3: #5E5566;
   --ink-4: #736A79;
@@ -52,29 +52,28 @@
   --line-strong: #DDD3DA;
   --line: #ECE5EA;
   --line-2: #F4EFF2;
-  --page: #F8F4F6;
+  --page: #FBF7F9;
   --surface: #FFFFFF;
-  --surface-2: #FBF8FA;
-  --surface-dark: #2A1830;
+  --surface-2: #FBF7F9;
+  --surface-dark: #2B0A1C;
 
-  /* Type: Nunito is the app's own typeface; Nunito Sans is its text
-     companion. Headings use the display face, everything else the sans. */
-  --font-display: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Type: Manrope throughout, as in the app and on the website. */
+  --font-display: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Widest a page's content grows on large monitors, centered beyond it,
      so tables and forms don't stretch across a 2560px screen. */
-  --page-max: 1440px;
+  --page-max: 1360px;
 
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
   --radius-pill: 999px;
-  --shadow-xs: 0 1px 2px rgba(30, 24, 35, 0.05);
-  --shadow-sm: 0 1px 2px rgba(30, 24, 35, 0.04), 0 2px 8px rgba(30, 24, 35, 0.04);
-  --shadow-md: 0 1px 2px rgba(30, 24, 35, 0.04), 0 12px 28px rgba(30, 24, 35, 0.07);
-  --shadow-lg: 0 2px 6px rgba(30, 24, 35, 0.05), 0 28px 56px rgba(30, 24, 35, 0.14);
+  --shadow-xs: 0 1px 2px rgba(43, 10, 28, 0.05);
+  --shadow-sm: 0 1px 2px rgba(43, 10, 28, 0.04), 0 2px 8px rgba(43, 10, 28, 0.04);
+  --shadow-md: 0 1px 2px rgba(43, 10, 28, 0.04), 0 12px 28px rgba(43, 10, 28, 0.07);
+  --shadow-lg: 0 2px 6px rgba(43, 10, 28, 0.05), 0 28px 56px rgba(43, 10, 28, 0.14);
   --ring: 0 0 0 3px rgba(194, 65, 111, 0.22);
 
   /* Motion: pick by how much moves. fast for hover/press, base for fades and

@@ -39,6 +39,9 @@ export type Pagination = {
 
 export type UserActivity = { cycleLogs: number; documents: number; consultations: number };
 
+/** A measure per day (IST), its total, and the total of the same span before. */
+export type AnalyticsTrend = { total: number; previous: number; series: { date: string; value: number }[] };
+
 export type PlatformAnalytics = {
   users: {
     total: number;
@@ -52,6 +55,8 @@ export type PlatformAnalytics = {
   consultations: { byStatus: Record<string, number>; revenue: number };
   schemes: { total: number; active: number };
   content: { blogs: number; reels: number };
+  /** Missing on a backend from before the trends were added. */
+  trends?: { days: number; signups: AnalyticsTrend; bookings: AnalyticsTrend; revenue: AnalyticsTrend };
   generatedAt: string;
 };
 
@@ -235,8 +240,8 @@ export async function revokePremiumGrant(
 
 /* ----------------------------- Analytics ----------------------------- */
 
-export async function getAnalytics(): Promise<PlatformAnalytics> {
-  return adminRequest(`/api/admin/analytics`);
+export async function getAnalytics(days = 30): Promise<PlatformAnalytics> {
+  return adminRequest(`/api/admin/analytics?days=${days}`);
 }
 
 /* ----------------------------- Audit logs ---------------------------- */

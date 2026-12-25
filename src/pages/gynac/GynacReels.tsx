@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { Loader2, Film, Plus, Trash2, Eye, EyeOff, Heart, X, CheckCircle2, Wand2, PlayCircle } from "lucide-react";
 import {
   Reel,
@@ -133,7 +134,7 @@ export const GynacReels: React.FC = () => {
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm("Delete this reel? This can't be undone.")) return;
+    if (!(await confirmAction({ title: "Delete this reel?", message: "This can't be undone.", confirmLabel: "Delete", danger: true }))) return;
     try {
       await deleteReel(id);
       await load();
@@ -163,7 +164,6 @@ export const GynacReels: React.FC = () => {
   return (
     <div className="gx-page">
       <PageHeader
-        eyebrow="Content"
         title="Reels"
         subtitle="Short educational videos that appear in the Nura community feed under your name."
         actions={

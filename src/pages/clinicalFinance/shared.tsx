@@ -1,7 +1,8 @@
 import React from "react";
-import { Loader2 } from "lucide-react";
+
 import type { PayoutStatus } from "../../api/doctorApi";
 import { Notice, Pill, type PillTone } from "../../components/financeUi";
+import { NuraLoader } from "../../components/NuraLoader";
 
 /** ₹ with Indian grouping, up to 2 decimals; negative amounts get a minus. */
 export const inr = (n?: number | null) => {
@@ -48,7 +49,7 @@ export const errorText = (err: unknown, fallback: string) => (err instanceof Err
 
 export const Loading: React.FC<{ label: string }> = ({ label }) => (
   <div className="cf-empty" role="status">
-    <Loader2 size={20} className="spin" aria-hidden />
+    <NuraLoader />
     <span>{label}</span>
   </div>
 );

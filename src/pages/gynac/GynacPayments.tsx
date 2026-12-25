@@ -218,7 +218,6 @@ export const GynacPayments: React.FC = () => {
   return (
     <div className="gx-page">
       <PageHeader
-        eyebrow="Practice"
         title="Earnings & Wallet"
         subtitle={
           rules

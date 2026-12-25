@@ -14,6 +14,7 @@ import {
   type JitsiEventHandler
 } from "../../lib/jitsi";
 import { subscribeDoctorEvents } from "../../lib/doctorEvents";
+import { NuraLoader } from "../../components/NuraLoader";
 
 type Phase =
   | { kind: "connecting" }
@@ -302,7 +303,7 @@ export function JitsiConsultationCall({
 
         {phase.kind === "connecting" && (
           <div className="gy-vc-center gy-jitsi-cover">
-            <Loader2 className="spin-icon" size={28} />
+            <NuraLoader onDark />
             <h3>Opening the video room…</h3>
             <p className="gy-vc-sub">Allow camera and microphone when your browser asks.</p>
           </div>

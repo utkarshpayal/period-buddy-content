@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 
 /**
  * Tracks image uploads across a form's rich text editors. `report(key)` gives
@@ -49,7 +50,15 @@ export function useUnsavedChanges<T>(draft: T, isOpen: boolean) {
   }, [dirty]);
 
   return useCallback(
-    () => !dirty || window.confirm("Discard your unsaved changes? Anything you've written since opening this will be lost."),
+    async () =>
+      !dirty ||
+      confirmAction({
+        title: "Discard your changes?",
+        message: "Anything you've written since opening this will be lost.",
+        confirmLabel: "Discard",
+        cancelLabel: "Keep editing",
+        danger: true
+      }),
     [dirty]
   );
 }

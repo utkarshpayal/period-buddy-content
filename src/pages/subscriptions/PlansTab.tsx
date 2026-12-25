@@ -1,5 +1,6 @@
 import { isPendingApprovalError } from "../../api/approval";
 import React, { useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { AlertCircle, CheckCircle2, Loader2, Package, Pencil, Plus, Trash2, X, Check } from "lucide-react";
 import {
   BILLING_CYCLES,
@@ -15,6 +16,7 @@ import {
   updatePlan
 } from "../../api/subscriptionApi";
 import { useNoticeToast } from "../../components/Toast";
+import { NuraLoader } from "../../components/NuraLoader";
 
 type FormState = {
   name: string;
@@ -174,7 +176,7 @@ export const PlansTab: React.FC = () => {
   };
 
   const handleDelete = async (p: SubscriptionPlan) => {
-    if (!window.confirm(`Delete "${p.name}"? Users who already bought it keep access until it expires.`))
+    if (!(await confirmAction({ title: `Delete “${p.name}”?`, message: "People who already bought it keep access until it expires.", confirmLabel: "Delete", danger: true })))
       return;
     setBusyId(p._id);
     setError(null);
@@ -308,7 +310,7 @@ export const PlansTab: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 size={20} className="spin" />
+          <NuraLoader />
           <span>Loading plans…</span>
         </div>
       ) : plans.length === 0 ? (

@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { 
   FileQuestion, Search, Plus, Save, Clock, Tags, PencilLine, Trash2, Loader2, AlertCircle, ShieldAlert, X
 } from "lucide-react";
@@ -12,6 +13,9 @@ import { uid } from "../lib/uid";
 import { useUnsavedChanges, useUploadGuard } from "../lib/useEditorGuards";
 import { richTextToPlain } from "../lib/richText";
 import { RichPreview, RichTextEditor } from "../components/richText";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
+import { usePaged } from "../lib/usePaged";
 
 const emptyQA = (): ContentItem => ({
   id: uid(),
@@ -65,6 +69,7 @@ export const QAsPage: React.FC = () => {
       return matchesStatus && (!search || searchable.includes(search));
     });
   }, [qas, query, statusFilter]);
+  const { rows, pagination, setPage } = usePaged(filteredQas, 10, [query, statusFilter].join("|"));
 
   const updateDraft = <K extends keyof ContentItem>(key: K, value: ContentItem[K]) => {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -87,15 +92,15 @@ export const QAsPage: React.FC = () => {
   const { uploading, report } = useUploadGuard();
   const confirmDiscard = useUnsavedChanges(draft, isEditorOpen);
 
-  const closeEditor = () => {
-    if (!confirmDiscard()) return;
+  const closeEditor = async () => {
+    if (!(await confirmDiscard())) return;
     setIsEditorOpen(false);
     setEditingId(null);
     setFormError(null);
   };
 
   const handleDelete = async (qa: ContentItem) => {
-    if (window.confirm(`Are you sure you want to delete this Q&A?`)) {
+    if (await confirmAction({ title: "Delete this Q&A?", confirmLabel: "Delete", danger: true })) {
       setDeletingId(qa.id);
       await deleteItem(qa.id, "qa");
       setDeletingId(null);
@@ -194,7 +199,7 @@ export const QAsPage: React.FC = () => {
           <div className="entry-list">
             {isLoading ? (
               <div className="empty-state">
-                <Loader2 className="spin-icon" size={28} />
+                <NuraLoader />
                 <h4>Loading Q&As...</h4>
               </div>
             ) : filteredQas.length === 0 ? (
@@ -204,7 +209,7 @@ export const QAsPage: React.FC = () => {
                 <p>Create a new Q&A entry using the editor panel.</p>
               </div>
             ) : (
-              filteredQas.map((qa) => (
+              rows.map((qa) => (
                 <article
                   className={editingId === qa.id ? "entry-card selected" : "entry-card"}
                   key={qa.id}
@@ -252,12 +257,13 @@ export const QAsPage: React.FC = () => {
               ))
             )}
           </div>
+          <Pagination pagination={pagination} onPageChange={setPage} itemLabel="questions" />
         </div>
 
       </div>
 
       {isEditorOpen && (
-        <div className="modal-overlay" onClick={closeEditor}>
+        <div className="modal-overlay" data-esc-close data-own-guard onClick={closeEditor}>
         <form className="editor-panel modal-panel" onClick={(e) => e.stopPropagation()} onSubmit={handleSubmit}>
           <button aria-label="Close" className="modal-close" onClick={closeEditor} type="button">
             <X size={18} />

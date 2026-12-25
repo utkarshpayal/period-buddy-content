@@ -1,5 +1,6 @@
 import { isPendingApprovalError } from "../api/approval";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -72,6 +73,8 @@ import {
   tapPayload,
   type TapMode
 } from "./notifications/storeLink";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination as Pager } from "../components/Pagination";
 
 /* ------------------------------ Constants ------------------------------ */
 
@@ -511,7 +514,11 @@ export const NotificationsPage: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   useNoticeToast(notice, () => setNotice(null));
 
-  const composeRef = useRef<HTMLElement>(null);
+  const [tab, setTab] = useState<"compose" | "scheduled" | "history">("compose");
+  const showCompose = () => {
+    setTab("compose");
+    window.scrollTo({ top: 0 });
+  };
   const titleRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLTextAreaElement>(null);
 
@@ -710,6 +717,7 @@ export const NotificationsPage: React.FC = () => {
         setConfirming(false);
         setNotice(editing ? "Schedule updated." : `Scheduled: ${describeWhen(when)}.`);
         resetComposer();
+        setTab("scheduled");
         if (showEnded) setShowEnded(false);
         else await loadSchedules(true);
         return;
@@ -718,10 +726,11 @@ export const NotificationsPage: React.FC = () => {
       setConfirming(false);
       setNotice(
         mode === "people"
-          ? `Sending to ${audienceLabel}. Track delivery in the history below.`
+          ? `Sending to ${audienceLabel}. Track delivery in History.`
           : "Broadcast started — it's sending in the background. You can leave this page."
       );
       resetComposer();
+      setTab("history");
       if (page === 1) await loadHistory(true);
       else setPage(1);
     } catch (err) {
@@ -737,7 +746,7 @@ export const NotificationsPage: React.FC = () => {
   };
 
   const handleCancel = async (item: PushBroadcast) => {
-    if (!window.confirm(`Stop sending “${item.title}”? People already notified won't be affected.`))
+    if (!(await confirmAction({ title: `Stop sending “${item.title}”?`, message: "People already notified won't be affected.", confirmLabel: "Stop sending", danger: true })))
       return;
     setBusyId(item._id);
     setError(null);
@@ -780,7 +789,7 @@ export const NotificationsPage: React.FC = () => {
     setIcon(item.data?.icon ?? "");
     setImage(item.data?.image ?? "");
     setSaveToInbox(item.saveToInbox);
-    composeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    showCompose();
   };
 
   // Fill from a live App CMS banner: always its image, plus title / message /
@@ -819,7 +828,7 @@ export const NotificationsPage: React.FC = () => {
       }
       setWhen(whenFromSchedule(schedule));
       setEditing(schedule);
-      composeRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      showCompose();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load that schedule.");
     } finally {
@@ -850,17 +859,17 @@ export const NotificationsPage: React.FC = () => {
     }
   };
 
-  const handleUpdateTemplate = () => {
+  const handleUpdateTemplate = async () => {
     const hasText = title.trim() || body.trim();
-    if (hasText && !window.confirm("Replace the title and message with the “New version available” template?")) return;
+    if (hasText && !(await confirmAction({ title: "Replace your message?", message: "The “New version available” template takes the place of your title and message.", confirmLabel: "Replace" }))) return;
     setTitle(UPDATE_TEMPLATE.title);
     setBody(UPDATE_TEMPLATE.body);
     setIcon(UPDATE_TEMPLATE.icon);
     setTap("store");
   };
 
-  const handleCancelSchedule = (item: PushSchedule) => {
-    if (!window.confirm(`Cancel “${item.title}”? No further sends will go out.`)) return;
+  const handleCancelSchedule = async (item: PushSchedule) => {
+    if (!(await confirmAction({ title: `Cancel “${item.title}”?`, message: "No further sends will go out.", confirmLabel: "Cancel schedule", cancelLabel: "Keep it", danger: true }))) return;
     runScheduleAction(item, cancelSchedule, "Schedule cancelled.");
   };
 
@@ -869,11 +878,9 @@ export const NotificationsPage: React.FC = () => {
     <div className="workspace-page pn-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Engagement</p>
           <h2>Push Notifications</h2>
           <p className="subtitle-text">
-            Message everyone, a group, or a single person — now, later, or on repeat. Large sends
-            go out in batches in the background — you can leave this page while they deliver.
+            Message everyone, a group or one person, now, later or on repeat.
           </p>
         </div>
       </div>
@@ -926,8 +933,24 @@ export const NotificationsPage: React.FC = () => {
         </div>
       )}
 
+      <div className="pn-tabs" role="tablist" aria-label="Push notifications">
+        {(
+          [
+            ["compose", "Compose", 0],
+            ["scheduled", "Scheduled", showEnded ? 0 : schedules.length],
+            ["history", "History", 0]
+          ] as const
+        ).map(([value, label, count]) => (
+          <button key={value} type="button" role="tab" aria-selected={tab === value} onClick={() => setTab(value)}>
+            {label}
+            {count > 0 && <span>{count}</span>}
+          </button>
+        ))}
+      </div>
+
+      {tab === "compose" && (
       <div className="pn-layout">
-        <section className="pn-card" ref={composeRef}>
+        <section className="pn-card">
           {editing && (
             <div className="pn-editing">
               <Pencil size={14} />
@@ -1073,6 +1096,7 @@ export const NotificationsPage: React.FC = () => {
               )}
             </div>
 
+            <div className="pn-pair">
             <div className="pn-field">
               <span className="pn-label-row">
                 <span>Tap opens</span>
@@ -1101,7 +1125,7 @@ export const NotificationsPage: React.FC = () => {
                   <span className="pn-mode-icon">
                     <Store size={18} />
                   </span>
-                  <span className="pn-mode-label">App store (update)</span>
+                  <span className="pn-mode-label">App store</span>
                   <span className="pn-mode-hint">Play Store / App Store page</span>
                 </button>
               </div>
@@ -1130,6 +1154,9 @@ export const NotificationsPage: React.FC = () => {
               />
             )}
 
+            </div>
+
+            <div className="pn-pair">
             <div className="pn-field">
               <span className="pn-label-row">
                 <span>Icon</span>
@@ -1143,6 +1170,7 @@ export const NotificationsPage: React.FC = () => {
                 <span className="pn-muted">Optional</span>
               </span>
               <ImageField value={image} onChange={setImage} onUseBanner={handleUseBanner} onError={setError} />
+            </div>
             </div>
 
             <label className="gy-switch pn-inbox">
@@ -1190,22 +1218,23 @@ export const NotificationsPage: React.FC = () => {
               </button>
             )}
 
-            <div className="pn-send-row">
-              <span className="pn-muted">
-                {blockers.length > 0
-                  ? blockers[0]
-                  : `Ready to ${scheduling ? "schedule for" : "send to"} ${audienceLabel}`}
-              </span>
-              <button
-                type="button"
-                className="gy-btn gy-btn-primary"
-                disabled={!canReview}
-                onClick={() => setConfirming(true)}
-              >
-                {scheduling ? <CalendarClock size={16} /> : <Send size={16} />}{" "}
-                {editing ? "Review & save" : scheduling ? "Review & schedule" : "Review & send"}
-              </button>
-            </div>
+          </div>
+
+          <div className="pn-send-row">
+            <span className="pn-muted">
+              {blockers.length > 0
+                ? blockers[0]
+                : `Ready to ${scheduling ? "schedule for" : "send to"} ${audienceLabel}`}
+            </span>
+            <button
+              type="button"
+              className="gy-btn gy-btn-primary"
+              disabled={!canReview}
+              onClick={() => setConfirming(true)}
+            >
+              {scheduling ? <CalendarClock size={16} /> : <Send size={16} />}{" "}
+              {editing ? "Review & save" : scheduling ? "Review & schedule" : "Review & send"}
+            </button>
           </div>
         </section>
 
@@ -1217,10 +1246,12 @@ export const NotificationsPage: React.FC = () => {
           </p>
         </aside>
       </div>
+      )}
 
-      {/* Scheduled */}
+      {tab === "scheduled" && (
+      <>
       <div className="pn-history-head">
-        <h3 className="admin-section-title">Scheduled & repeating</h3>
+        <h3 className="admin-section-title">Scheduled and repeating</h3>
         <div className="admin-filter-row pn-roles">
           <button
             type="button"
@@ -1250,10 +1281,13 @@ export const NotificationsPage: React.FC = () => {
         onResume={(item) => runScheduleAction(item, resumeSchedule, "Schedule resumed.")}
         onCancel={handleCancelSchedule}
       />
+      </>
+      )}
 
-      {/* History */}
+      {tab === "history" && (
+      <>
       <div className="pn-history-head">
-        <h3 className="admin-section-title">History</h3>
+        <h3 className="admin-section-title">Sent notifications</h3>
         <button type="button" className="gy-btn gy-btn-ghost" onClick={() => loadHistory()} disabled={loading}>
           {loading ? <Loader2 className="spin-icon" size={14} /> : <RefreshCw size={14} />} Refresh
         </button>
@@ -1261,7 +1295,7 @@ export const NotificationsPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading history…</p>
         </div>
       ) : broadcasts.length === 0 ? (
@@ -1359,28 +1393,9 @@ export const NotificationsPage: React.FC = () => {
         </div>
       )}
 
-      {pagination && pagination.pages > 1 && (
-        <div className="admin-pagination">
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={!pagination.hasPrevPage}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <ChevronLeft size={16} /> Prev
-          </button>
-          <span className="admin-page-indicator">
-            Page {pagination.page} of {pagination.pages}
-          </span>
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={!pagination.hasNextPage}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next <ChevronRight size={16} />
-          </button>
-        </div>
+      <Pager pagination={pagination} onPageChange={setPage} disabled={loading} itemLabel="notifications" />
+
+      </>
       )}
 
       {/* Review modal */}

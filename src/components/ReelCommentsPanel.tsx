@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { confirmAction } from "./ConfirmDialog";
 import { AlertCircle, EyeOff, Flag, Loader2, MessageCircle, Trash2, X } from "lucide-react";
 import { deleteReelComment, listReelComments, ModeratedReelComment } from "../api/reelCommentsApi";
 import "../styles/reelComments.css";
+import { NuraLoader } from "./NuraLoader";
 
 const formatWhen = (iso: string) => {
   const date = new Date(iso);
@@ -78,7 +80,7 @@ export const ReelCommentsPanel: React.FC<{
 
   const remove = async (comment: ModeratedReelComment) => {
     const preview = comment.text.length > 80 ? `${comment.text.slice(0, 80)}…` : comment.text;
-    if (!window.confirm(`Delete this comment by ${comment.author.name}?\n\n"${preview}"\n\nThis can't be undone.`)) return;
+    if (!(await confirmAction({ title: `Delete this comment by ${comment.author.name}?`, message: `“${preview}” This can't be undone.`, confirmLabel: "Delete", danger: true }))) return;
     setDeletingId(comment.id);
     setError(null);
     try {
@@ -125,7 +127,7 @@ export const ReelCommentsPanel: React.FC<{
         <div className="reel-comments-list">
           {loading ? (
             <div className="empty-state">
-              <Loader2 className="spin-icon" size={24} />
+              <NuraLoader />
               <h4>Loading comments…</h4>
             </div>
           ) : comments.length === 0 && !error ? (

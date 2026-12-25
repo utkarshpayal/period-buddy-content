@@ -77,7 +77,7 @@ There is no test or lint script; CI runs `npm run build`.
 
 ```
 index.html
-public/              Static files served as-is: images/logo.png (logo/favicon),
+public/              Static files served as-is: images/logo.png (logo), favicon.svg, nura-loader*.svg (page loader),
                      icons/, manifest.webmanifest and sw.js (PWA)
 src/
 ├── main.tsx, App.tsx    Entry + app shell

@@ -155,7 +155,6 @@ export const GynacProfile: React.FC = () => {
   return (
     <div className="gx-page">
       <PageHeader
-        eyebrow="Account"
         title="My profile"
         subtitle="This is how patients see you when they choose a gynecologist in the Nura app."
       />

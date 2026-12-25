@@ -1,9 +1,13 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useState } from "react";
-import { FilePlus2, Loader2, Pencil, PenLine, Plus, Search, Trash2 } from "lucide-react";
+import { confirmAction } from "../../components/ConfirmDialog";
+import { FilePlus2, Pencil, PenLine, Plus, Search, Trash2 } from "lucide-react";
 import { HrTemplate, hrApi } from "../../api/hrApi";
 import { useToast } from "../../components/Toast";
 import { labelOf, useHrMeta } from "./shared";
 import { SendDocumentDialog } from "./SendDocumentDialog";
+import { NuraLoader } from "../../components/NuraLoader";
+import { Pagination } from "../../components/Pagination";
+import { usePaged } from "../../lib/usePaged";
 
 // The editor pulls in pdf.js; load it only when a template is opened.
 const TemplateEditor = lazy(() => import("./TemplateEditor").then((m) => ({ default: m.TemplateEditor })));
@@ -47,12 +51,13 @@ export const TemplatesPage: React.FC = () => {
         (!q || t.name.toLowerCase().includes(q))
     );
   }, [templates, search, category, showArchived]);
+  const { rows, pagination, setPage } = usePaged(filtered, 12, [search, category, showArchived].join("|"));
 
   const upsert = (t: HrTemplate) =>
     setTemplates((prev) => (prev.some((x) => x._id === t._id) ? prev.map((x) => (x._id === t._id ? t : x)) : [t, ...prev]));
 
   const remove = async (t: HrTemplate) => {
-    if (!window.confirm(`Delete “${t.name}”? Documents already sent keep their own PDFs.`)) return;
+    if (!(await confirmAction({ title: `Delete “${t.name}”?`, message: "Documents already sent keep their own PDFs.", confirmLabel: "Delete", danger: true }))) return;
     try {
       await hrApi.deleteTemplate(t._id);
       setTemplates((prev) => prev.filter((x) => x._id !== t._id));
@@ -66,7 +71,6 @@ export const TemplatesPage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Organisation</p>
           <h2>Letter Templates</h2>
           <p className="subtitle-text">
             Your Canva designs for offer letters, completion letters, certificates and anything on the letterhead. Design
@@ -96,7 +100,7 @@ export const TemplatesPage: React.FC = () => {
       </div>
 
       {loading ? (
-        <div className="gy-empty"><Loader2 className="spin-icon" size={22} /><p>Loading templates…</p></div>
+        <div className="gy-empty"><NuraLoader /><p>Loading templates…</p></div>
       ) : filtered.length === 0 ? (
         <div className="gy-empty">
           <p>
@@ -107,7 +111,7 @@ export const TemplatesPage: React.FC = () => {
         </div>
       ) : (
         <div className="hr-template-grid">
-          {filtered.map((t) => (
+          {rows.map((t) => (
             <article key={t._id} className={`hr-template-card ${t.active ? "" : "is-archived"}`}>
               <div className="hr-template-top">
                 <span className="gy-pill gy-pill-info">{labelOf(meta?.categories, t.category)}</span>
@@ -137,8 +141,10 @@ export const TemplatesPage: React.FC = () => {
         </div>
       )}
 
+      <Pagination pagination={pagination} onPageChange={setPage} itemLabel="templates" />
+
       {editing && (
-        <Suspense fallback={<div className="modal-overlay"><Loader2 className="spin-icon" size={26} /></div>}>
+        <Suspense fallback={<div className="modal-overlay"><NuraLoader onDark /></div>}>
           <TemplateEditor template={editing === "new" ? null : editing} onClose={() => setEditing(null)} onSaved={upsert} />
         </Suspense>
       )}

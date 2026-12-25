@@ -24,6 +24,8 @@ import { useAppContext } from "../context/AppContext";
 import { PERMISSIONS } from "../auth/access";
 import { UserDrawer, fullName, initials } from "../components/users/UserDrawer";
 import { ReasonDialog } from "../components/users/ReasonDialog";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination as Pager } from "../components/Pagination";
 
 const ROLE_FILTERS = [
   { value: "", label: "All roles" },
@@ -183,7 +185,6 @@ export const UsersPage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Operations</p>
           <h2>User Management</h2>
           <p className="subtitle-text">
             Open an account to see its devices, plan and history, and to suspend, sign out,
@@ -249,7 +250,7 @@ export const UsersPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading users…</p>
         </div>
       ) : users.length === 0 ? (
@@ -343,29 +344,7 @@ export const UsersPage: React.FC = () => {
         </div>
       )}
 
-      {pagination && pagination.pages > 1 && (
-        <div className="admin-pagination">
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={!pagination.hasPrevPage}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            <ChevronLeft size={16} /> Prev
-          </button>
-          <span className="admin-page-indicator">
-            Page {pagination.page} of {pagination.pages}
-          </span>
-          <button
-            type="button"
-            className="gy-btn gy-btn-ghost"
-            disabled={!pagination.hasNextPage}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next <ChevronRight size={16} />
-          </button>
-        </div>
-      )}
+      <Pager pagination={pagination} onPageChange={(p) => setPage(() => p)} disabled={loading} itemLabel="users" />
 
       {detail && (
         <UserDrawer

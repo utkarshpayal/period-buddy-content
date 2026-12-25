@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { confirmAction } from "../../components/ConfirmDialog";
 import { useLocation, useNavigate } from "react-router-dom";
 import {
   Loader2,
@@ -50,6 +51,7 @@ import { Avatar, EmptyState, PageHeader, StatusBadge, Tabs, timeAgo } from "../.
 import { useToast } from "../../components/Toast";
 import { JitsiConsultationCall } from "./JitsiConsultationCall";
 import { PrescriptionEditor } from "./PrescriptionEditor";
+import { NuraLoader } from "../../components/NuraLoader";
 
 type Filter = ConsultationStatus | "all";
 
@@ -544,7 +546,7 @@ export const GynacBookings: React.FC = () => {
   const finish = async () => {
     if (!selected) return;
     try {
-      if (!window.confirm("Mark this consultation as completed? Chat will close for this session.")) return;
+      if (!(await confirmAction({ title: "Mark this consultation as completed?", message: "Chat will close for this session.", confirmLabel: "Mark completed" }))) return;
       applyUpdate(await completeConsultation(selected._id));
       toast.success("Consultation completed.");
     } catch (err) {
@@ -650,7 +652,6 @@ export const GynacBookings: React.FC = () => {
   return (
     <div className={`gx-page gx-page-fill${selected ? " has-chat" : ""}`}>
       <PageHeader
-        eyebrow="Consultations"
         title="Bookings & Chat"
         subtitle="Chat with patients, start video calls, and share prescriptions — all in one place."
       />
@@ -680,7 +681,7 @@ export const GynacBookings: React.FC = () => {
           <div className="gx-inbox-items">
             {loading ? (
               <div className="gx-center-pad">
-                <Loader2 className="spin-icon" size={20} />
+                <NuraLoader />
               </div>
             ) : visible.length === 0 ? (
               <EmptyState icon={<Inbox size={22} />} title={search ? "No matching patients" : "Nothing here"}>
@@ -953,7 +954,7 @@ export const GynacBookings: React.FC = () => {
 
             {patientLoading ? (
               <div className="gx-center-pad">
-                <Loader2 className="spin-icon" size={20} />
+                <NuraLoader />
               </div>
             ) : patientError ? (
               <div className="gx-error">

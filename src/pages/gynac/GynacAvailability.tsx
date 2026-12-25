@@ -133,7 +133,6 @@ export const GynacAvailability: React.FC = () => {
   return (
     <div className={`gx-page av-page${dirty ? " has-savebar" : ""}`}>
       <PageHeader
-        eyebrow="Practice"
         title="Availability"
         subtitle="Set when patients can book you. Weekly hours repeat every week; date changes override them."
         actions={

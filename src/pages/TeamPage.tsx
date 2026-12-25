@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { confirmAction } from "../components/ConfirmDialog";
 import {
   Copy,
   KeyRound,
@@ -26,6 +27,9 @@ import { DEPARTMENT_LABEL, Department, ROLE_META, StaffRole } from "../auth/acce
 import { useAppContext } from "../context/AppContext";
 import { twoFactorApi } from "../api/authApi";
 import { useToast } from "../components/Toast";
+import { NuraLoader } from "../components/NuraLoader";
+import { Pagination } from "../components/Pagination";
+import { usePaged } from "../lib/usePaged";
 
 const STATUS_PILL: Record<StaffMember["status"], string> = {
   active: "gy-pill-ok",
@@ -103,6 +107,7 @@ export const TeamPage: React.FC = () => {
         (!q || `${m.name} ${m.email} ${m.roleLabel}`.toLowerCase().includes(q))
     );
   }, [staff, search, deptFilter]);
+  const { rows, pagination, setPage } = usePaged(filtered, 15, [search, deptFilter].join("|"));
 
   const counts = useMemo(
     () => ({
@@ -136,7 +141,7 @@ export const TeamPage: React.FC = () => {
   const onRoleChange = (m: StaffMember, role: string) =>
     run(m.id, async () => {
       const label = ROLE_META[role as StaffRole]?.label ?? role;
-      if (!window.confirm(`Change ${m.name}'s role to ${label}?`)) return;
+      if (!(await confirmAction({ title: `Make ${m.name} a ${label}?`, confirmLabel: "Change role" }))) return;
       replace(await changeStaffRole(m.id, role));
       toast.success(`${m.name} is now ${label}.`);
     });
@@ -144,7 +149,7 @@ export const TeamPage: React.FC = () => {
   const onToggleStatus = (m: StaffMember) =>
     run(m.id, async () => {
       const suspend = m.status !== "suspended";
-      if (suspend && !window.confirm(`Suspend ${m.name}? They'll be signed out on their next request.`)) return;
+      if (suspend && !(await confirmAction({ title: `Suspend ${m.name}?`, message: "They'll be signed out on their next request.", confirmLabel: "Suspend", danger: true }))) return;
       replace(await setStaffStatus(m.id, !suspend));
       toast.success(suspend ? `${m.name} suspended.` : `${m.name}'s access restored.`);
     });
@@ -159,9 +164,7 @@ export const TeamPage: React.FC = () => {
   const onResetTwoStep = (m: StaffMember) =>
     run(m.id, async () => {
       if (
-        !window.confirm(
-          `Reset ${m.name}'s authenticator app? Do this only if they lost their phone and recovery codes. They'll sign in with emailed codes and can set up a new app.`
-        )
+        !(await confirmAction({ title: `Reset ${m.name}'s authenticator app?`, message: "They'll sign in with emailed codes and can set up a new app. Do this only if they lost their phone and recovery codes.", confirmLabel: "Reset", danger: true }))
       )
         return;
       await twoFactorApi.resetStaff(m.id);
@@ -171,7 +174,7 @@ export const TeamPage: React.FC = () => {
 
   const onRemove = (m: StaffMember) =>
     run(m.id, async () => {
-      if (!window.confirm(`Remove ${m.name} from the workspace? Their account is deactivated and all access revoked.`)) return;
+      if (!(await confirmAction({ title: `Remove ${m.name} from the workspace?`, message: "Their account is deactivated and all access revoked.", confirmLabel: "Remove", danger: true }))) return;
       await removeStaff(m.id);
       setStaff((prev) => prev.filter((x) => x.id !== m.id));
       toast.success(`${m.name} removed.`);
@@ -181,7 +184,6 @@ export const TeamPage: React.FC = () => {
     <div className="workspace-page">
       <div className="admin-page-head">
         <div>
-          <p className="eyebrow">Organisation</p>
           <h2>Team &amp; Access</h2>
           <p className="subtitle-text">
             Invite teammates and decide what they can do. You can manage roles below your own in your department.
@@ -248,7 +250,7 @@ export const TeamPage: React.FC = () => {
 
       {loading ? (
         <div className="gy-empty">
-          <Loader2 className="spin-icon" size={22} />
+          <NuraLoader />
           <p>Loading your team…</p>
         </div>
       ) : filtered.length === 0 ? (
@@ -269,7 +271,7 @@ export const TeamPage: React.FC = () => {
               </tr>
             </thead>
             <tbody>
-              {filtered.map((m) => {
+              {rows.map((m) => {
                 const isMe = m.id === myId;
                 const manageable = m.canManage && !isMe;
                 const roleOptions = roles.some((r) => r.value === m.role)
@@ -348,6 +350,8 @@ export const TeamPage: React.FC = () => {
           </table>
         </div>
       )}
+
+      <Pagination pagination={pagination} onPageChange={setPage} itemLabel="people" />
 
       {inviteOpen && (
         <InviteDialog

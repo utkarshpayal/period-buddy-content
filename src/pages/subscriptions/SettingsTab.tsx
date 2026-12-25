@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from "react";
-import { AlertCircle, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, ShieldCheck } from "lucide-react";
 import {
   SubscriptionSettings,
   getSubscriptionSettings,
   updateSubscriptionSettings
 } from "../../api/subscriptionApi";
 import { useNoticeToast, useToast } from "../../components/Toast";
+import { NuraLoader } from "../../components/NuraLoader";
 
 export const SettingsTab: React.FC = () => {
   const [settings, setSettings] = useState<SubscriptionSettings | null>(null);
@@ -51,7 +52,7 @@ export const SettingsTab: React.FC = () => {
   if (loading) {
     return (
       <div className="gy-empty">
-        <Loader2 size={20} className="spin" />
+        <NuraLoader />
         <span>Loading settings…</span>
       </div>
     );
