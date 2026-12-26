@@ -89,6 +89,19 @@ export type ConsultationMessage = {
   readAt?: string | null;
 };
 
+/** The medical registration check, as patients see it too. */
+export type DoctorVerification = {
+  status: "unverified" | "verified";
+  /** nmc_register = matched on the NMC register; manual = checked by staff. */
+  source?: "nmc_register" | "manual";
+  registrationNumber?: string;
+  councilCode?: string;
+  councilName?: string;
+  registrationYear?: number;
+  qualifications?: string[];
+  verifiedAt?: string;
+};
+
 export type DoctorProfile = {
   _id: string;
   userId?: string;
@@ -111,6 +124,8 @@ export type DoctorProfile = {
   education?: string[];
   /** Medical council registration number(s), printed on prescriptions. */
   licenses?: string[];
+  /** Missing on an older API. */
+  verification?: DoctorVerification;
   isAvailable?: boolean;
   totalConsultations?: number;
 };
@@ -340,6 +355,8 @@ export type AdminDoctor = Omit<DoctorProfile, "userId"> & {
       }
     | string;
   createdAt?: string;
+  /** How the check was done; staff only. */
+  verificationReview?: { registeredName?: string; nameMatch?: string; note?: string };
   /** The gynac who referred them (newer API only). */
   referredBy?: { referralId: string; status: "invited" | "onboarded"; doctorId?: string; name?: string } | null;
   /** Commission-free sessions they can still use (newer API only). */
@@ -424,7 +441,7 @@ async function requestEnvelope<T>(path: string, options: RequestInit = {}): Prom
   return body ?? {};
 }
 
-async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+export async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const body = await requestEnvelope<T>(path, options);
   return (body?.data ?? (body as unknown as T)) as T;
 }
@@ -691,6 +708,8 @@ export const inviteDoctor = (payload: {
   hospital?: string;
   /** The gynac who referred them; they earn free sessions when this one joins. */
   referrerDoctorId?: string;
+  /** The registration check; without it they start as not verified. */
+  verification?: import("./verificationApi").VerificationInput;
 }) =>
   request<{ doctor: AdminDoctor; inviteEmailDelivered: boolean; inviteUrl?: string; referralId?: string | null }>(
     "/api/doctor/invite",

@@ -19,7 +19,7 @@ export const WorkspaceHome: React.FC = () => {
 
   const canAnalytics = can(PERMISSIONS.ANALYTICS_READ);
   const canContent = can(PERMISSIONS.CONTENT_READ);
-  const isApprover = can(PERMISSIONS.CONTENT_APPROVE, PERMISSIONS.APP_APPROVE);
+  const isApprover = can(PERMISSIONS.CONTENT_APPROVE, PERMISSIONS.APP_APPROVE, PERMISSIONS.DOCTORS_MANAGE);
 
   useEffect(() => {
     if (!canAnalytics || !isAdminApiConfigured) return;

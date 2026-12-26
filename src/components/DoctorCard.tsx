@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   Award,
+  BadgeCheck,
   Building2,
   Camera,
   CheckCircle2,
@@ -16,12 +17,14 @@ import {
   Play,
   RefreshCw,
   RotateCcw,
+  ShieldAlert,
   Star,
   Trash2,
   UserPlus,
   UserX
 } from "lucide-react";
 import { AdminDoctor, formatMoney } from "../api/doctorApi";
+import { isVerified, verifiedBy } from "../api/verificationApi";
 import { DoctorAvatar } from "./DoctorPhoto";
 
 export type DoctorCardActions = {
@@ -33,6 +36,8 @@ export type DoctorCardActions = {
   onDeactivate: (doc: AdminDoctor) => void;
   onReactivate: (doc: AdminDoctor) => void;
   onDelete: (doc: AdminDoctor) => void;
+  /** Verify the registration, or see how it was verified. */
+  onVerification: (doc: AdminDoctor) => void;
 };
 
 type Status = { key: "active" | "paused" | "pending" | "deactivated" | "none"; label: string; cls: string };
@@ -120,6 +125,17 @@ export const DoctorCard: React.FC<{ doc: AdminDoctor; busy?: boolean; actions: D
       </header>
 
       <ul className="gy-doc-contact">
+        <li>
+          <button
+            type="button"
+            className={`dv-link dv-card-link${isVerified(doc) ? " is-verified" : " is-off"}`}
+            onClick={run(actions.onVerification)}
+            title={doc.verification && isVerified(doc) ? verifiedBy(doc.verification) : "Check their medical registration"}
+          >
+            {isVerified(doc) ? <BadgeCheck size={14} /> : <ShieldAlert size={14} />}
+            {isVerified(doc) ? `Verified · ${doc.verification?.registrationNumber}` : "Not verified · Verify now"}
+          </button>
+        </li>
         {doc.email && (
           <li title={doc.email}>
             <Mail size={14} /> <a href={`mailto:${doc.email}`}>{doc.email}</a>
@@ -209,6 +225,9 @@ export const DoctorCard: React.FC<{ doc: AdminDoctor; busy?: boolean; actions: D
                 )}
               </>
             )}
+            <button role="menuitem" type="button" onClick={run(actions.onVerification)}>
+              <BadgeCheck size={15} /> {isVerified(doc) ? "Verification details" : "Verify registration"}
+            </button>
             {doc.email && (
               <button role="menuitem" type="button" onClick={run(() => navigator.clipboard?.writeText(doc.email || ""))}>
                 <Copy size={15} /> Copy email
