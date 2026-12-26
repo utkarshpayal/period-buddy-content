@@ -127,7 +127,7 @@ export const isStaffRole = (role: string | null | undefined): role is StaffRole 
   Boolean(role && Object.prototype.hasOwnProperty.call(ROLE_META, role));
 
 export const roleLabel = (role: string | null | undefined) =>
-  (isStaffRole(role) ? ROLE_META[role].label : role) || "Member";
+  (isStaffRole(role) ? ROLE_META[role].label : role === "doctor" ? "Gynecologist" : role) || "Member";
 
 /** Local fallback when the backend didn't send `access`. */
 export function deriveAccess(role: string | null | undefined): WorkspaceAccess | null {

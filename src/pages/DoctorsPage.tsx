@@ -20,6 +20,8 @@ import {
 } from "../api/doctorApi";
 import { PhotoPicker, photoFileError } from "../components/DoctorPhoto";
 import { DoctorCard } from "../components/DoctorCard";
+import { RegistrationCheck, VerifyDoctorDialog } from "../components/DoctorVerification";
+import type { VerificationInput } from "../api/verificationApi";
 import { useAppContext } from "../context/AppContext";
 import { useNoticeToast } from "../components/Toast";
 import { Pagination, type PageInfo } from "../components/Pagination";
@@ -48,6 +50,10 @@ export const DoctorsPage: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [submitting, setSubmitting] = useState(false);
+  // The registration check in the invite form (null until it is complete).
+  const [verification, setVerification] = useState<VerificationInput | null>(null);
+  const [verifyLater, setVerifyLater] = useState(false);
+  const [verifyTarget, setVerifyTarget] = useState<AdminDoctor | null>(null);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   // Photo chosen in the invite form; uploaded once the doctor exists.
   const [photoFile, setPhotoFile] = useState<File | null>(null);
@@ -155,7 +161,8 @@ export const DoctorsPage: React.FC = () => {
         languages: form.languages
           ? form.languages.split(",").map((l) => l.trim()).filter(Boolean)
           : undefined,
-        referrerDoctorId: form.referrerDoctorId || undefined
+        referrerDoctorId: form.referrerDoctorId || undefined,
+        verification: verifyLater ? undefined : verification ?? undefined
       });
       let photoNote = "";
       if (photoFile && result.doctor?._id) {
@@ -172,6 +179,8 @@ export const DoctorsPage: React.FC = () => {
       );
       if (result.inviteUrl) setInviteUrl(result.inviteUrl);
       setForm(emptyForm);
+      setVerification(null);
+      setVerifyLater(false);
       setPhotoFile(null);
       setShowForm(false);
       await load();
@@ -476,11 +485,26 @@ export const DoctorsPage: React.FC = () => {
                 placeholder="Short professional bio shown to patients."
               />
             </label>
+            <div className="gy-field-full dv-invite">
+              <h4>Medical registration</h4>
+              {!verifyLater && <RegistrationCheck name={form.name} onChange={setVerification} />}
+              <label className="dv-later">
+                <input
+                  type="checkbox"
+                  checked={verifyLater}
+                  onChange={(e) => {
+                    setVerifyLater(e.target.checked);
+                    setVerification(null);
+                  }}
+                />
+                Verify later (patients won't see a Verified badge)
+              </label>
+            </div>
             <div className="gy-form-actions gy-field-full">
               <button className="gy-btn gy-btn-ghost" type="button" onClick={() => setShowForm(false)}>
                 Cancel
               </button>
-              <button className="gy-btn gy-btn-primary" type="submit" disabled={submitting}>
+              <button className="gy-btn gy-btn-primary" type="submit" disabled={submitting || (!verifyLater && !verification)}>
                 {submitting ? <Loader2 className="spin-icon" size={16} /> : <Mail size={16} />}
                 Send Invite
               </button>
@@ -532,6 +556,7 @@ export const DoctorsPage: React.FC = () => {
                 onRemovePhoto: handleRemovePhoto,
                 onDeactivate: withBusy(handleDeactivate),
                 onReactivate: withBusy(handleReactivate),
+                onVerification: setVerifyTarget,
                 onDelete: (d) => {
                   setDeleteConfirm("");
                   setDeleteTarget(d);
@@ -540,6 +565,19 @@ export const DoctorsPage: React.FC = () => {
             />
           ))}
         </div>
+      )}
+
+      {verifyTarget && (
+        <VerifyDoctorDialog
+          doc={verifyTarget}
+          onClose={() => setVerifyTarget(null)}
+          onDone={async (_, message) => {
+            setVerifyTarget(null);
+            setError(null);
+            setNotice(message);
+            await load();
+          }}
+        />
       )}
 
       {deleteTarget && (

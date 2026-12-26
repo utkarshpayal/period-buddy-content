@@ -43,7 +43,8 @@ const ACTION_LABEL: Record<string, string> = {
   push_send: "Push",
   user_status: "Account",
   grant_premium: "Premium",
-  pricing_change: "Pricing"
+  pricing_change: "Pricing",
+  doctor_profile: "Doctor"
 };
 
 const STATUS_PILL: Record<ChangeRequestStatus, string> = {
@@ -89,7 +90,7 @@ function diffRows(req: ChangeRequest) {
 export const ApprovalsPage: React.FC = () => {
   const { can, refreshApprovals, refreshContent, approvalSummary } = useAppContext();
   const toast = useToast();
-  const isApprover = can(PERMISSIONS.CONTENT_APPROVE, PERMISSIONS.APP_APPROVE);
+  const isApprover = can(PERMISSIONS.CONTENT_APPROVE, PERMISSIONS.APP_APPROVE, PERMISSIONS.DOCTORS_MANAGE);
 
   const [scope, setScope] = useState<Scope>(isApprover ? "review" : "mine");
   const [status, setStatus] = useState<ChangeRequestStatus | "all">("pending");
@@ -279,6 +280,12 @@ const RequestCard: React.FC<{
               {r.action === "delete" ? "This removes the item from the app." : "No field changes — this request only changes visibility or status."}
             </p>
           )}
+
+          {isPending && scope === "review" && r.action === "doctor_profile" && (r.body?.name || r.body?.registrationNumber) ? (
+            <p className="ws-note">
+              Approving a new name or registration removes the Verified badge. Verify them again from Gynecologists.
+            </p>
+          ) : null}
 
           {!isPending && (r.reviewNote || r.reviewedBy) && (
             <p className="ws-note">

@@ -16,6 +16,7 @@ import "./styles/embrace.css";
 import "./styles/admin-density.css";
 import "./styles/analytics.css";
 import "./styles/modals.css";
+import "./styles/verification.css";
 
 installModalBehaviour();
 
