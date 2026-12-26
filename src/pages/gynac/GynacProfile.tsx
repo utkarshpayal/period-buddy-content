@@ -16,6 +16,8 @@ import {
 import { DoctorAvatar, PhotoPicker } from "../../components/DoctorPhoto";
 import { Card, ErrorState, PageHeader, PageSkeleton } from "../../components/ui";
 import { useNoticeToast } from "../../components/Toast";
+import { VerifiedBadge } from "../../components/DoctorVerification";
+import { LockedDetails } from "./LockedDetails";
 import { TwoStepSettings } from "../../components/TwoStepSettings";
 
 export const GynacProfile: React.FC = () => {
@@ -26,8 +28,6 @@ export const GynacProfile: React.FC = () => {
   const [notice, setNotice] = useState<string | null>(null);
   useNoticeToast(notice, () => setNotice(null));
   const [languages, setLanguages] = useState<string[]>([]);
-  const [education, setEducation] = useState<string[]>([]);
-  const [registration, setRegistration] = useState("");
   // The fee as typed, so the field can be cleared and retyped.
   const [feeText, setFeeText] = useState("");
   const [dirty, setDirty] = useState(false);
@@ -41,8 +41,6 @@ export const GynacProfile: React.FC = () => {
     saved.current = p;
     setProfile(p);
     setLanguages(p.languages ?? []);
-    setEducation(p.education ?? []);
-    setRegistration((p.licenses ?? []).join(", "));
     setFeeText(p.pricePerSession != null ? String(p.pricePerSession) : "");
     setDirty(false);
   };
@@ -106,16 +104,10 @@ export const GynacProfile: React.FC = () => {
     setNotice(null);
     try {
       const updated = await updateMyProfile({
-        name: profile.name,
-        specialty: profile.specialty,
         pricePerSession: Number(feeText),
         bio: profile.bio,
-        experience: profile.experience,
         hospital: profile.hospital,
-        languages,
-        education,
-        // Several registrations (one per state council) stay separate.
-        licenses: registration.split(",").map((l) => l.trim()).filter(Boolean)
+        languages
       });
       loadInto(updated);
       setNotice("Profile updated.");
@@ -143,8 +135,8 @@ export const GynacProfile: React.FC = () => {
       items={[
         { id: "pf-photo", label: "Profile photo", done: Boolean(profile.avatarUrl) },
         { id: "pf-experience", label: "Experience", done: Boolean(profile.experience?.trim()) },
-        { id: "pf-education", label: "Qualifications", done: education.length > 0 },
-        { id: "pf-registration", label: "Registration number", done: Boolean(registration.trim()) },
+        { id: "pf-education", label: "Qualifications", done: Boolean(profile.education?.length) },
+        { id: "pf-registration", label: "Registration number", done: Boolean(profile.licenses?.length) },
         { id: "pf-hospital", label: "Hospital or clinic", done: Boolean(profile.hospital?.trim()) },
         { id: "pf-languages", label: "Languages", done: languages.length > 0 },
         { id: "pf-bio", label: "Bio (40+ characters)", done: (profile.bio ?? "").trim().length >= 40 }
@@ -166,18 +158,12 @@ export const GynacProfile: React.FC = () => {
 
       <div className="gx-profile-layout">
         <form className="gx-card gx-form" onSubmit={save}>
+          <LockedDetails profile={profile} />
+
           <fieldset>
-            <legend>Identity</legend>
-            <p className="pf-section-lead">Your name, specialty and photo as they appear on your card.</p>
+            <legend>Photo</legend>
+            <p className="pf-section-lead">Saved as soon as you choose it.</p>
             <div className="gx-form-grid">
-              <label className="gx-field">
-                <span>Display name</span>
-                <input value={profile.name} onChange={(e) => set({ name: e.target.value })} required />
-              </label>
-              <label className="gx-field">
-                <span>Specialty</span>
-                <input value={profile.specialty} onChange={(e) => set({ specialty: e.target.value })} required />
-              </label>
               <div className="gx-field gx-field-full" id="pf-photo" tabIndex={-1}>
                 <span>Profile photo</span>
                 <PhotoPicker
@@ -191,49 +177,6 @@ export const GynacProfile: React.FC = () => {
                   onError={setError}
                 />
               </div>
-              <label className="gx-field">
-                <span>Experience</span>
-                <input id="pf-experience" value={profile.experience ?? ""} placeholder="e.g. 12 years" onChange={(e) => set({ experience: e.target.value })} />
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset>
-            <legend>Credentials</legend>
-            <p className="pf-section-lead">Shown to patients, and printed on your prescriptions.</p>
-            <div className="gx-form-grid">
-              <div className="gx-field">
-                <label htmlFor="pf-education">Qualifications</label>
-                <TagInput
-                  id="pf-education"
-                  values={education}
-                  placeholder={education.length ? "Add another" : "e.g. MBBS, MS (OBG)"}
-                  max={8}
-                  onChange={(v) => {
-                    setDirty(true);
-                    setEducation(v);
-                  }}
-                />
-                <small>Press Enter or comma after each one.</small>
-              </div>
-              <label className="gx-field">
-                <span>Medical registration no.</span>
-                <input
-                  id="pf-registration"
-                  value={registration}
-                  placeholder="e.g. MMC 2014/05/1234"
-                  maxLength={80}
-                  onChange={(e) => {
-                    setDirty(true);
-                    setRegistration(e.target.value);
-                  }}
-                />
-                <small className={registration.trim() ? undefined : "gx-field-warn"}>
-                  {registration.trim()
-                    ? "Printed on every prescription you write."
-                    : "Add it: pharmacies check it on online prescriptions."}
-                </small>
-              </label>
             </div>
           </fieldset>
 
@@ -334,6 +277,7 @@ export const GynacProfile: React.FC = () => {
               <div>
                 <h3>{profile.name || "Your name"}</h3>
                 <p>{profile.specialty || "Specialty"}</p>
+                {profile.verification?.status === "verified" && <VerifiedBadge verification={profile.verification} />}
                 <span className="gx-inline-meta">
                   <Star size={13} className="gx-star" />{" "}
                   {profile.ratingCount && profile.rating ? `${profile.rating.toFixed(1)} (${profile.ratingCount})` : "New"}
